@@ -6,7 +6,7 @@
     python homepage/build_static.py            # docs/ 폴더에 만든다 (GitHub Pages 용)
     python homepage/build_static.py 다른폴더    # 다른 폴더에 만든다
 
-사진을 바꾸려면 site_content/photos/ 와 photos.json 을, 소개서는 site_content/brochure.pdf 를 바꾸고
+사진을 바꾸려면 site_content/photos/ 와 photos.json 을, 수업별 묶음(교육 후기)은 stories.json 을, 소개서는 site_content/brochure.pdf 를 바꾸고
 다시 실행하면 된다.
 """
 from __future__ import annotations
@@ -65,8 +65,13 @@ def site_config() -> dict:
 def render_index() -> str:
     env = Environment(loader=FileSystemLoader(str(HERE / "templates")), autoescape=select_autoescape(["html"]))
     photos = json.loads((CONTENT / "photos.json").read_text("utf-8")) if (CONTENT / "photos.json").exists() else []
+    stories = json.loads((CONTENT / "stories.json").read_text("utf-8")) if (CONTENT / "stories.json").exists() else []
     brochure = {"name": "회사소개서.pdf"} if (CONTENT / "brochure.pdf").exists() else None
-    html = env.get_template("index.html").render(site=site_config(), photos=photos, brochure=brochure, hero=None)
+    sys.path.insert(0, str(HERE))
+    from app import build_stories
+
+    html = env.get_template("index.html").render(site=site_config(), photos=photos, stories=build_stories(stories, photos),
+                                                 brochure=brochure, hero=None)
 
     if FONT_CDN not in html:
         raise SystemExit("템플릿에서 글꼴 링크를 찾지 못했습니다.")

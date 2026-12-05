@@ -40,3 +40,22 @@ def test_static_site_posts_to_formspree_and_has_no_server_paths(tmp_path):
     # 홈페이지에 넣지 않기로 한 것들
     assert "010-9891-9450" not in html
     assert "koexpert@naver.com" in html
+
+
+def test_stories_group_photos_by_class():
+    html = build_static.render_index()
+    assert "3. 교육 후기" in html and 'href="#gallery">교육 후기<' in html
+    assert "학생 작품" in html and "학교생활기록부 기재 예시" in html
+    assert "학생 얼굴, 이름, 학교 이름은 가린 뒤 올립니다" in html
+    # 모든 사진이 어느 한 수업에 묶여 있다 (빠진 사진은 '그 밖의 수업 현장'으로 간다)
+    assert "그 밖의 수업 현장" not in html
+
+
+def test_build_stories_drops_missing_and_collects_leftovers():
+    from app import build_stories
+
+    photos = [{"id": "a"}, {"id": "b"}, {"id": "c"}]
+    out = build_stories([{"title": "수업", "photos": ["a", "zz"], "works": ["b"]}, {"title": "빈 수업", "photos": ["zz"]}], photos)
+    assert [s["title"] for s in out] == ["수업", "그 밖의 수업 현장"]
+    assert [p["id"] for p in out[0]["photos"]] == ["a"] and [p["id"] for p in out[0]["works"]] == ["b"]
+    assert [p["id"] for p in out[1]["photos"]] == ["c"]

@@ -191,7 +191,7 @@
     <!-- 사진 -->
     <section class="card" id="photos">
       <h2>활동 사진</h2>
-      <p class="help">여기에 올린 사진이 홈페이지 ‘활동 사진’에 나옵니다. 여러 장을 한 번에 올릴 수 있고, 올릴 때 긴 쪽 1600px 로 줄이고 위치 정보는 지웁니다. 학생 얼굴이 또렷한 사진은 보호자 동의가 있는 것만 올려 주세요.</p>
+      <p class="help">여기에 올린 사진이 홈페이지 ‘교육 후기’에 나옵니다. 수업별 묶음(stories.json)에 넣지 않은 사진은 ‘그 밖의 수업 현장’에 모입니다. 여러 장을 한 번에 올릴 수 있고, 올릴 때 긴 쪽 1600px 로 줄이고 위치 정보는 지웁니다. 학생 얼굴이 또렷한 사진은 보호자 동의가 있는 것만 올려 주세요.</p>
       <form class="upload" method="post" action="/admin/photos" enctype="multipart/form-data">
         <div>
           <label for="files">사진 파일 (JPG, PNG, WEBP · 한 장 20MB 까지)</label>
@@ -204,7 +204,7 @@
         <button class="btn" type="submit">사진 올리기</button>
       </form>
       {% if not photos %}
-      <div class="empty">아직 올린 사진이 없습니다. 사진을 올리면 홈페이지에 ‘활동 사진’ 칸이 생깁니다.</div>
+      <div class="empty">아직 올린 사진이 없습니다. 사진을 올리면 홈페이지에 ‘교육 후기’ 칸이 생깁니다.</div>
       {% else %}
       <div class="photo-grid">
         {% for p in photos %}

@@ -136,6 +136,10 @@ class Store:
     def photos(self) -> list[dict]:
         return self._read("photos.json", [])
 
+    def stories(self) -> list[dict]:
+        """교육 후기: 사진을 수업 단위로 묶은 목록 (stories.json). 사진은 id 로 가리킨다."""
+        return self._read("stories.json", [])
+
     def add_photo(self, data: bytes, caption: str) -> dict:
         try:
             im = Image.open(io.BytesIO(data))
@@ -307,6 +311,26 @@ class Store:
             return True
 
 
+def build_stories(stories: list[dict], photos: list[dict]) -> list[dict]:
+    """stories.json 의 사진 id 를 실제 사진으로 바꾼다.
+
+    지워진 사진은 빼고, 어느 수업에도 묶이지 않은 사진은 맨 끝 '그 밖의 수업 현장'에 모은다.
+    """
+    by_id = {p["id"]: p for p in photos}
+    used: set[str] = set()
+    out = []
+    for st in stories:
+        pics = [by_id[i] for i in st.get("photos", []) if i in by_id]
+        works = [by_id[i] for i in st.get("works", []) if i in by_id]
+        used.update(p["id"] for p in pics + works)
+        if pics or works:
+            out.append({**st, "photos": pics, "works": works})
+    rest = [p for p in photos if p["id"] not in used]
+    if rest:
+        out.append({"title": "그 밖의 수업 현장", "photos": rest, "works": []})
+    return out
+
+
 def _pbkdf2(password: str, salt: str) -> str:
     return hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), 200_000).hex()
 
@@ -416,7 +440,9 @@ def create_app(data_dir: Path | str = DEFAULT_DATA_DIR) -> FastAPI:
     # ---------------- 공개 페이지
     @app.get("/", response_class=HTMLResponse)
     def index():
-        return render("index.html", site=store.site(), photos=store.photos(), brochure=store.brochure(), hero=store.hero())
+        photos = store.photos()
+        return render("index.html", site=store.site(), photos=photos, stories=build_stories(store.stories(), photos),
+                      brochure=store.brochure(), hero=store.hero())
 
     @app.get("/hero.jpg")
     def hero_image():

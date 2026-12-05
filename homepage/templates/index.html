@@ -212,18 +212,42 @@
   .formats b { color: var(--ink); margin-right: 4px; }
   .formats span { padding: 7px 14px; border-radius: 8px; background: #fff; border: 1px solid var(--line); font-weight: 700; color: var(--navy); }
 
-  /* ---------- 활동 사진 ---------- */
-  .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px 20px; }
-  .gallery figure { margin: 0; cursor: zoom-in; }
-  .gallery .pic { aspect-ratio: 4 / 3; overflow: hidden; border-radius: 8px; background: var(--bg-2); }
-  .gallery img { width: 100%; height: 100%; object-fit: cover; transition: transform .25s ease; }
-  .gallery figure:hover img { transform: scale(1.03); }
-  .gallery .data-label { margin: 0 0 10px; }
-  .lightbox { border: 0; padding: 0; background: transparent; max-width: 96vw; }
+  /* ---------- 교육 후기 ---------- */
+  .stories { display: grid; gap: 28px; }
+  .story { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 32px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px; align-items: start; }
+  .story-label { display: inline-block; font-size: 13px; font-weight: 700; color: var(--blue); margin-bottom: 8px; }
+  .story h3 { margin: 0 0 12px; font-size: 24px; line-height: 1.35; letter-spacing: -.02em; }
+  .story-meta { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0 0 14px; list-style: none; }
+  .story-meta li { padding: 4px 10px; border-radius: 6px; font-size: 13px; font-weight: 600; background: var(--bg-2); color: var(--ink-2); }
+  .story-summary { margin: 0 0 18px; color: var(--ink-2); font-size: 16px; }
+  .story-flow { margin: 0; padding: 16px 0 0; list-style: none; border-top: 1px solid var(--line); display: grid; gap: 10px; counter-reset: flow; }
+  .story-flow li { position: relative; padding-left: 30px; font-size: 14.5px; color: var(--ink-2); counter-increment: flow; }
+  .story-flow li::before { content: counter(flow); position: absolute; left: 0; top: 1px; width: 20px; height: 20px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+  .story-flow b { color: var(--ink); }
+  .story-pics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .story-pics figure { margin: 0; position: relative; cursor: zoom-in; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 10px; background: var(--bg-2); }
+  .story-pics figure.lead { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
+  .story-pics img { width: 100%; height: 100%; object-fit: cover; transition: transform .25s ease; }
+  .story-pics figure:hover img { transform: scale(1.03); }
+  .story-pics figure.more-hidden { display: none; }
+  .story-pics .more { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(25, 31, 40, .55); color: #fff; font-size: 22px; font-weight: 800; }
+  .story-works { margin-top: 14px; }
+  .story-works h4 { margin: 0 0 8px; font-size: 14px; font-weight: 700; color: var(--ink-2); }
+  .story-works .story-pics figure { aspect-ratio: 3 / 4; }
+  .story-works .story-pics img { object-position: top; }
+  .badge { position: absolute; left: 8px; top: 8px; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; background: rgba(255, 255, 255, .92); color: var(--navy); }
+  .privacy-note { margin: 22px 0 0; font-size: 14px; color: var(--ink-3); }
+  .lightbox { border: 0; padding: 0; background: transparent; max-width: 96vw; overflow: visible; }
   .lightbox::backdrop { background: rgba(25, 31, 40, .94); }
-  .lightbox img { max-width: 96vw; max-height: 84vh; border-radius: 8px; margin: 0 auto; }
+  .lightbox img { max-width: 96vw; max-height: 80vh; border-radius: 8px; margin: 0 auto; display: block; }
   .lightbox figcaption { color: #fff; text-align: center; margin-top: 12px; font-size: 15px; }
-  .lightbox .close { position: fixed; top: 16px; right: 16px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .15); color: #fff; font-size: 24px; cursor: pointer; }
+  .lightbox figcaption small { display: block; color: rgba(255, 255, 255, .6); font-size: 13px; margin-top: 4px; }
+  .lightbox .close, .lightbox .nav-btn { position: fixed; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .15); color: #fff; font-size: 24px; cursor: pointer; }
+  .lightbox .close { top: 16px; right: 16px; }
+  .lightbox .nav-btn { top: 50%; transform: translateY(-50%); }
+  .lightbox .prev { left: 16px; }
+  .lightbox .next { right: 16px; }
+  .lightbox .nav-btn[hidden] { display: none; }
 
   /* ---------- 진행 절차 ---------- */
   .steps { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; padding: 0; margin: 0; list-style: none; counter-reset: step; border-top: 1px solid var(--line-dark); }
@@ -335,7 +359,8 @@
     .stat:last-child { border-bottom: 0; }
     .stat-num { font-size: 44px; }
     .steps { grid-template-columns: 1fr 1fr; gap: 0 16px; }
-    .gallery { grid-template-columns: 1fr 1fr; gap: 22px 12px; }
+    .story { grid-template-columns: 1fr; padding: 22px; gap: 20px; }
+    .story h3 { font-size: 21px; }
     .field, .form { padding: 22px; }
     .footer-logo { height: 44px; }
   }
@@ -360,7 +385,7 @@
     <nav class="nav" id="nav" aria-label="주 메뉴">
       <a href="#about">교육원 소개</a>
       <a href="#fields">교육 분야</a>
-      {% if photos %}<a href="#gallery">활동 사진</a>{% endif %}
+      {% if photos %}<a href="#gallery">교육 후기</a>{% endif %}
       <a href="#process">진행 절차</a>
       <a href="#contact">교육 문의</a>
       <div class="nav-ext">
@@ -587,27 +612,62 @@
   </section>
 
   {% if photos %}
-  <!-- 3. 활동 사진 -->
+  <!-- 3. 교육 후기: 수업 단위로 묶은 사진 -->
   <section class="block" id="gallery">
     <div class="wrap">
       <div class="section-head">
         <div class="part">Part 3.</div>
-        <h2>3. 활동 사진</h2>
-        <p>교실에서 함께한 순간들입니다. 사진을 누르면 크게 볼 수 있습니다.</p>
+        <h2>3. 교육 후기</h2>
+        <p>학교에서 실제로 진행한 수업입니다. 무엇을, 어떤 순서로 했는지 사진과 함께 보여 드립니다.</p>
       </div>
-      <div class="gallery">
-        {% for p in photos %}
-        <figure class="data" data-full="/photos/{{ p.id }}.jpg" data-caption="{{ p.caption }}" tabindex="0" role="button" aria-label="{{ p.caption or '활동 사진' }} 크게 보기">
-          <p class="data-label">[활동-{{ loop.index }}] {{ p.caption or '현장 수업' }}</p>
-          <div class="pic"><img src="/photos/{{ p.id }}_t.jpg" alt="{{ p.caption or '활동 사진' }}" loading="lazy"></div>
-          <p class="data-source">출처: 한국엑스퍼트교육원</p>
-        </figure>
+      <div class="stories">
+        {% for st in stories %}
+        <article class="story" data-story="{{ loop.index }}">
+          <div class="story-text">
+            {% if st.label %}<span class="story-label">{{ st.label }}</span>{% endif %}
+            <h3>{{ st.title }}</h3>
+            {% if st.meta %}<ul class="story-meta">{% for m in st.meta %}<li>{{ m }}</li>{% endfor %}</ul>{% endif %}
+            {% if st.summary %}<p class="story-summary">{{ st.summary }}</p>{% endif %}
+            {% if st.flow %}
+            <ol class="story-flow">
+              {% for f in st.flow %}{% set parts = f.split(': ', 1) %}<li>{% if parts|length == 2 %}<b>{{ parts[0] }}</b> · {{ parts[1] }}{% else %}{{ f }}{% endif %}</li>{% endfor %}
+            </ol>
+            {% endif %}
+          </div>
+          <div class="story-media">
+            {% set shown = 3 %}
+            <div class="story-pics">
+              {% for p in st.photos %}
+              <figure class="{{ 'lead' if loop.first and st.photos|length > 2 }}{{ ' more-hidden' if loop.index > shown }}" data-full="/photos/{{ p.id }}.jpg" data-caption="{{ p.caption }}" tabindex="0" role="button" aria-label="{{ p.caption or '수업 사진' }} 크게 보기">
+                <img src="/photos/{{ p.id }}_t.jpg" alt="{{ p.caption or '수업 사진' }}" loading="lazy">
+                {% if loop.index == shown and st.photos|length > shown %}<span class="more">+{{ st.photos|length - shown }}</span>{% endif %}
+              </figure>
+              {% endfor %}
+            </div>
+            {% if st.works %}
+            <div class="story-works">
+              <h4>학생 작품</h4>
+              <div class="story-pics">
+                {% for p in st.works %}
+                <figure data-full="/photos/{{ p.id }}.jpg" data-caption="{{ p.caption }}" tabindex="0" role="button" aria-label="{{ p.caption or '학생 작품' }} 크게 보기">
+                  <img src="/photos/{{ p.id }}_t.jpg" alt="{{ p.caption or '학생 작품' }}" loading="lazy">
+                  <span class="badge">학생 작품</span>
+                </figure>
+                {% endfor %}
+              </div>
+            </div>
+            {% endif %}
+          </div>
+        </article>
         {% endfor %}
       </div>
+      <p class="privacy-note">학생 얼굴, 이름, 학교 이름은 가린 뒤 올립니다. 사진을 누르면 크게 볼 수 있습니다.</p>
     </div>
   </section>
-  <dialog class="lightbox" id="lightbox">
+  <dialog class="lightbox" id="lightbox" aria-label="사진 크게 보기">
     <button type="button" class="close" aria-label="닫기">×</button>
+    <button type="button" class="nav-btn prev" aria-label="이전 사진">‹</button>
+    <button type="button" class="nav-btn next" aria-label="다음 사진">›</button>
     <figure style="margin:0"><img src="" alt=""><figcaption></figcaption></figure>
   </dialog>
   {% endif %}
@@ -626,7 +686,7 @@
         <li><b>견적서</b><span>맞춤 프로그램과 견적서를 보내 드립니다</span></li>
         <li><b>계약</b><span>학교는 S2B 학교장터로 계약할 수 있습니다</span></li>
         <li><b>운영</b><span>반마다 강사가 들어가 수업합니다</span></li>
-        <li><b>결과보고</b><span>사진·만족도 결과보고서와 수료증을 드립니다</span></li>
+        <li><b>결과보고</b><span>사진·만족도 결과보고서, 수료증, 생활기록부 기재 예시를 드립니다</span></li>
       </ol>
     </div>
   </section>
@@ -648,7 +708,7 @@
             <li><small>이메일</small><a href="mailto:{{ site.contact.email }}">{{ site.contact.email }}</a></li>
             <li><small>주소</small><a class="addr" href="https://map.naver.com/p/search/{{ site.contact.address | urlencode }}" target="_blank" rel="noopener">{{ site.contact.address }}</a></li>
           </ul>
-          <div class="s2b-note"><b>학교 담당 선생님께</b><br>S2B 학교장터 등록 업체라 2천만원 이하 교육은 S2B로 바로 견적 요청·계약하실 수 있습니다.</div>
+          <div class="s2b-note"><b>학교 담당 선생님께</b><br>S2B 학교장터 등록 업체라 2천만원 이하 교육은 S2B로 바로 견적 요청·계약하실 수 있습니다.<br>수업이 끝나면 <b>사진·만족도 결과보고서</b>와 <b>학교생활기록부 기재 예시</b>를 보내 드립니다.</div>
         </aside>
 
         <form class="form" id="inquiry" novalidate>
@@ -782,19 +842,46 @@
   });
   document.getElementById('year').textContent = new Date().getFullYear();
 
-  /* ---------- 사진 크게 보기 ---------- */
+  /* ---------- 사진 크게 보기 (같은 수업 사진끼리 넘겨 보기) ---------- */
   const lightbox = document.getElementById('lightbox');
   if (lightbox) {
     const img = lightbox.querySelector('img');
     const cap = lightbox.querySelector('figcaption');
-    const open = function (fig) {
-      img.src = fig.dataset.full; img.alt = fig.dataset.caption || '활동 사진';
+    const prev = lightbox.querySelector('.prev');
+    const next = lightbox.querySelector('.next');
+    let group = [], idx = 0;
+    const show = function () {
+      const fig = group[idx];
+      img.src = fig.dataset.full; img.alt = fig.dataset.caption || '수업 사진';
       cap.textContent = fig.dataset.caption || '';
-      lightbox.showModal();
+      if (group.length > 1) {
+        const n = document.createElement('small'); n.textContent = (idx + 1) + ' / ' + group.length; cap.appendChild(n);
+      }
+      prev.hidden = next.hidden = group.length < 2;
     };
-    document.querySelectorAll('.gallery figure').forEach(function (fig) {
+    const open = function (fig) {
+      group = Array.from(fig.closest('.story').querySelectorAll('figure[data-full]'));
+      idx = group.indexOf(fig);
+      show();
+      if (!lightbox.open) lightbox.showModal();
+    };
+    const step = function (d) { idx = (idx + d + group.length) % group.length; show(); };
+    document.querySelectorAll('.story figure[data-full]').forEach(function (fig) {
       fig.addEventListener('click', function () { open(fig); });
       fig.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(fig); } });
+    });
+    prev.addEventListener('click', function (e) { e.stopPropagation(); step(-1); });
+    next.addEventListener('click', function (e) { e.stopPropagation(); step(1); });
+    lightbox.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') step(-1);
+      if (e.key === 'ArrowRight') step(1);
+    });
+    let x0 = null;
+    lightbox.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    lightbox.addEventListener('touchend', function (e) {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
     });
     lightbox.querySelector('.close').addEventListener('click', function () { lightbox.close(); });
     lightbox.addEventListener('click', function (e) { if (e.target === lightbox) lightbox.close(); });
