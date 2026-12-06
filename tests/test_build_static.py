@@ -59,3 +59,23 @@ def test_build_stories_drops_missing_and_collects_leftovers():
     assert [s["title"] for s in out] == ["수업", "그 밖의 수업 현장"]
     assert [p["id"] for p in out[0]["photos"]] == ["a"] and [p["id"] for p in out[0]["works"]] == ["b"]
     assert [p["id"] for p in out[1]["photos"]] == ["c"]
+
+
+def test_privacy_policy_page_is_published_and_linked(tmp_path):
+    out = build_static.build(tmp_path / "site")
+    html = (out / "index.html").read_text("utf-8")
+    assert html.count('href="privacy.html"') == 2  # 문의창 동의 칸과 맨 아래
+    page = (out / "privacy.html").read_text("utf-8")
+    for must in ("개인정보 보호책임자", "국외 이전", "Formspree, Inc.", "Cloudflare, Inc.", "보유 및 이용 기간",
+                 "권익침해 구제", "koexpert@naver.com", "시행일: 2026년 12월 6일"):
+        assert must in page, must
+    assert '"/static/' not in page and "010-9891-9450" not in page
+    assert "privacy.html" in (out / "sitemap.xml").read_text("utf-8")
+
+
+def test_share_preview_and_consistency():
+    html = build_static.render_index()
+    assert 'content="https://koexpert.co.kr/static/og-image.jpg"' in html and 'summary_large_image' in html
+    assert (build_static.HERE / "static" / "og-image.jpg").exists()
+    assert "<li>진로탐색</li>" in html and "<li>쇼호스트</li>" in html
+    assert "결과보고서 · 수료증 제공" not in html and "생기부 예시 제공" in html

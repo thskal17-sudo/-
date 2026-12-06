@@ -57,6 +57,7 @@ DEFAULT_SITE = {
         "address": "부산광역시 북구 낙동대로1694번길 4, 3층",
     },
 }
+PRIVACY_EFFECTIVE = "2026년 12월 6일"  # 개인정보처리방침 시행일. 내용을 바꾸면 날짜도 바꾼다.
 LINK_KEYS = tuple(DEFAULT_SITE["links"])
 CONTACT_KEYS = tuple(DEFAULT_SITE["contact"])
 INQUIRY_FIELDS = ("기관명", "담당자", "연락처", "이메일", "관심분야", "운영형태", "대상인원", "희망시기", "문의내용")
@@ -455,6 +456,10 @@ def create_app(data_dir: Path | str = DEFAULT_DATA_DIR) -> FastAPI:
     @app.get("/favicon.ico", include_in_schema=False)
     def favicon():
         return FileResponse(STATIC_DIR / "favicon.png", media_type="image/png")
+
+    @app.get("/privacy.html", response_class=HTMLResponse)
+    def privacy():
+        return render("privacy.html", site=store.site(), effective=PRIVACY_EFFECTIVE)
 
     @app.get("/photos/{name}")
     def photo(name: str):

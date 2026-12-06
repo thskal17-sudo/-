@@ -64,6 +64,14 @@ http://localhost:8080/admin 이 관리자 페이지입니다.
   소개서는 `homepage/site_content/brochure.pdf` 를 바꾼 뒤 `python homepage/build_static.py` 를 다시 실행하고 커밋합니다.
 - **도메인 연결:** Settings → Pages → Custom domain 에 산 도메인을 넣고, 도메인 업체에서 안내대로 DNS 를 잡습니다.
 
+## 개인정보처리방침
+
+`templates/privacy.html` 이 홈페이지 맨 아래와 문의창 동의 칸에서 연결되는 개인정보처리방침입니다.
+문의를 받는 방법(메일 전달 서비스, 카카오톡 알림 등)을 바꾸면 이 파일의 위탁·국외 이전 표를 같이 고치고,
+`app.py` 의 `PRIVACY_EFFECTIVE`(시행일)를 바꾼 날짜로 바꿉니다.
+
+방침에 '답변 후 1년 보관 뒤 파기'라고 적었으므로, 1년이 지난 문의는 네이버 메일과 Formspree 문의 목록에서 지워 주세요.
+
 ## 서버에 올리기
 
 Python 이 도는 서버 한 대면 됩니다. 가장 쉬운 길은 [Render](https://render.com) 나

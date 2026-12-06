@@ -96,6 +96,18 @@ def render_index() -> str:
     return html
 
 
+def render_privacy() -> str:
+    env = Environment(loader=FileSystemLoader(str(HERE / "templates")), autoescape=select_autoescape(["html"]))
+    sys.path.insert(0, str(HERE))
+    from app import PRIVACY_EFFECTIVE
+
+    html = env.get_template("privacy.html").render(site=site_config(), effective=PRIVACY_EFFECTIVE)
+    html = html.replace('"/static/', '"static/')
+    if DOMAIN:
+        html = html.replace("</title>\n", f'</title>\n<link rel="canonical" href="https://{DOMAIN}/privacy.html">\n', 1)
+    return html
+
+
 def build(out: Path = DEFAULT_OUT) -> Path:
     html = render_index()
     out.mkdir(parents=True, exist_ok=True)
@@ -109,6 +121,7 @@ def build(out: Path = DEFAULT_OUT) -> Path:
     if (CONTENT / "brochure.pdf").exists():
         shutil.copy(CONTENT / "brochure.pdf", out / "brochure.pdf")
     (out / "index.html").write_text(html, "utf-8")
+    (out / "privacy.html").write_text(render_privacy(), "utf-8")
     (out / ".nojekyll").write_text("", "utf-8")  # GitHub Pages 가 파일을 그대로 올리게 한다
     if DOMAIN:
         (out / "CNAME").write_text(DOMAIN + "\n", "utf-8")
@@ -118,6 +131,7 @@ def build(out: Path = DEFAULT_OUT) -> Path:
             '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
             f"  <url><loc>https://{DOMAIN}/</loc><changefreq>monthly</changefreq><priority>1.0</priority></url>\n"
             f"  <url><loc>https://{DOMAIN}/brochure.pdf</loc><changefreq>yearly</changefreq><priority>0.5</priority></url>\n"
+            f"  <url><loc>https://{DOMAIN}/privacy.html</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>\n"
             "</urlset>\n", "utf-8")
     return out
 
