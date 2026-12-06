@@ -233,8 +233,6 @@
   .story-pics .more { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(25, 31, 40, .55); color: #fff; font-size: 22px; font-weight: 800; }
   .story-works { margin-top: 14px; }
   .story-works h4 { margin: 0 0 8px; font-size: 14px; font-weight: 700; color: var(--ink-2); }
-  .story-works .story-pics figure { aspect-ratio: 3 / 4; }
-  .story-works .story-pics img { object-position: top; }
   .badge { position: absolute; left: 8px; top: 8px; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; background: rgba(255, 255, 255, .92); color: var(--navy); }
   .privacy-note { margin: 22px 0 0; font-size: 14px; color: var(--ink-3); }
   .lightbox { border: 0; padding: 0; background: transparent; max-width: 96vw; overflow: visible; }
@@ -611,6 +609,17 @@
     </div>
   </section>
 
+  {% macro pics(items, alt, badge) %}{% set shown = 3 %}
+            <div class="story-pics">
+              {% for p in items %}
+              <figure class="{{ 'lead' if loop.first and items|length > 2 }}{{ ' more-hidden' if loop.index > shown }}" data-full="/photos/{{ p.id }}.jpg" data-caption="{{ p.caption }}" tabindex="0" role="button" aria-label="{{ p.caption or alt }} 크게 보기">
+                <img src="/photos/{{ p.id }}_t.jpg" alt="{{ p.caption or alt }}" loading="lazy">
+                {% if badge %}<span class="badge">{{ badge }}</span>{% endif %}
+                {% if loop.index == shown and items|length > shown %}<span class="more">+{{ items|length - shown }}</span>{% endif %}
+              </figure>
+              {% endfor %}
+            </div>
+  {%- endmacro %}
   {% if photos %}
   <!-- 3. 교육 후기: 수업 단위로 묶은 사진 -->
   <section class="block" id="gallery">
@@ -635,26 +644,11 @@
             {% endif %}
           </div>
           <div class="story-media">
-            {% set shown = 3 %}
-            <div class="story-pics">
-              {% for p in st.photos %}
-              <figure class="{{ 'lead' if loop.first and st.photos|length > 2 }}{{ ' more-hidden' if loop.index > shown }}" data-full="/photos/{{ p.id }}.jpg" data-caption="{{ p.caption }}" tabindex="0" role="button" aria-label="{{ p.caption or '수업 사진' }} 크게 보기">
-                <img src="/photos/{{ p.id }}_t.jpg" alt="{{ p.caption or '수업 사진' }}" loading="lazy">
-                {% if loop.index == shown and st.photos|length > shown %}<span class="more">+{{ st.photos|length - shown }}</span>{% endif %}
-              </figure>
-              {% endfor %}
-            </div>
+            {{ pics(st.photos, '수업 사진', '') }}
             {% if st.works %}
             <div class="story-works">
               <h4>학생 작품</h4>
-              <div class="story-pics">
-                {% for p in st.works %}
-                <figure data-full="/photos/{{ p.id }}.jpg" data-caption="{{ p.caption }}" tabindex="0" role="button" aria-label="{{ p.caption or '학생 작품' }} 크게 보기">
-                  <img src="/photos/{{ p.id }}_t.jpg" alt="{{ p.caption or '학생 작품' }}" loading="lazy">
-                  <span class="badge">학생 작품</span>
-                </figure>
-                {% endfor %}
-              </div>
+              {{ pics(st.works, '학생 작품', '학생 작품') }}
             </div>
             {% endif %}
           </div>
