@@ -2,7 +2,37 @@
  * 활천중학교 직업체험 만족도 조사 - 구글 설문지 자동 생성 스크립트
  * 사용법: script.google.com → 새 프로젝트 → 이 코드 전체 붙여넣기 → 저장 → [실행] (createSurvey)
  * 처음 실행할 때 구글 계정 권한 허용 창이 뜹니다. 실행 후 [실행 로그]에 설문 링크가 나옵니다.
+ *
+ * 이미 만든 설문의 '내가 참여한 직업'만 드롭다운으로 바꾸려면:
+ *   위쪽 함수 선택 칸에서 updateJobToDropdown 을 고르고 [실행] (설문 링크 · QR은 그대로 유지)
  */
+const JOBS = ['크리에이터', '웹툰', '간호사', '바리스타', '청년사업가'];
+const JOB_TITLE = '참여한 직업체험 분야';
+const JOB_HELP = '오늘 내가 체험한 직업을 골라 주세요.';
+
+function updateJobToDropdown() {
+  const files = DriveApp.getFilesByName('활천중학교 직업체험 만족도 조사');
+  let latest = null;
+  while (files.hasNext()) {
+    const f = files.next();
+    if (f.getMimeType() === MimeType.GOOGLE_FORMS && (!latest || f.getDateCreated() > latest.getDateCreated())) latest = f;
+  }
+  if (!latest) throw new Error('드라이브에서 "활천중학교 직업체험 만족도 조사" 설문을 찾지 못했습니다.');
+  const form = FormApp.openById(latest.getId());
+  const old = form.getItems().filter(function (it) { return it.getTitle() === '내가 참여한 직업' || it.getTitle() === JOB_TITLE; })[0];
+  if (!old) throw new Error('"내가 참여한 직업" 문항을 찾지 못했습니다.');
+  let list;
+  if (old.getType() === FormApp.ItemType.LIST) {
+    list = old.asListItem().setTitle(JOB_TITLE).setHelpText(JOB_HELP).setChoiceValues(JOBS).setRequired(true);
+  } else {
+    list = form.addListItem().setTitle(JOB_TITLE).setHelpText(JOB_HELP).setChoiceValues(JOBS).setRequired(true);
+    form.deleteItem(old);
+  }
+  form.moveItem(list.getIndex(), 0); // 맨 첫 문항으로
+  Logger.log('첫 문항 "' + JOB_TITLE + '" 드롭다운으로 바꿨습니다: ' + JOBS.join(', '));
+  Logger.log('학생용 설문 링크 (변경 없음): ' + form.getPublishedUrl());
+}
+
 function createSurvey() {
   const form = FormApp.create('활천중학교 직업체험 만족도 조사');
   form.setDescription(
@@ -15,13 +45,11 @@ function createSurvey() {
   form.setProgressBar(true);
   form.setConfirmationMessage('설문에 참여해 주셔서 감사합니다!');
 
-  // 기본 정보
+  // 기본 정보 (직업체험 분야를 맨 먼저)
+  form.addListItem().setTitle(JOB_TITLE).setHelpText(JOB_HELP).setChoiceValues(JOBS).setRequired(true);
   form.addMultipleChoiceItem().setTitle('학년').setChoiceValues(['1학년', '2학년', '3학년']).setRequired(true);
   form.addTextItem().setTitle('반 (숫자만)')
     .setValidation(FormApp.createTextValidation().requireWholeNumber().setHelpText('숫자만 적어 주세요').build())
-    .setRequired(true);
-  form.addMultipleChoiceItem().setTitle('내가 참여한 직업')
-    .setChoiceValues(['크리에이터', '웹툰작가', '메디컬(간호사)', '청년창업가', '바리스타'])
     .setRequired(true);
 
   // 1~8 만족도 (5점 척도)
