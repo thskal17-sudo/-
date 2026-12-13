@@ -99,6 +99,7 @@
     .brand span { display: none; }
   }
   @media (max-width: 520px) { .photo-grid { grid-template-columns: 1fr; } .inq dl { grid-template-columns: 1fr; } }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 </style>
 </head>
 <body>
@@ -264,7 +265,7 @@
         <div class="grid2">
           <div class="fg">
             <label for="link_gangsaitda">강사잇다</label>
-            <input type="url" id="link_gangsaitda" name="link_gangsaitda" value="{{ site.links.gangsaitda }}" placeholder="https://gangsaitda.com">
+            <input type="url" id="link_gangsaitda" name="link_gangsaitda" value="{{ site.links.gangsaitda }}" placeholder="https://www.gangsaitda.com">
           </div>
           <div class="fg">
             <label for="link_gyoannote">교안노트 (네이버 스마트스토어)</label>

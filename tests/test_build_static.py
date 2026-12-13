@@ -5,11 +5,19 @@ import re
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "homepage"))
 spec = importlib.util.spec_from_file_location("build_static", ROOT / "homepage" / "build_static.py")
 build_static = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(build_static)
+
+
+@pytest.fixture(autouse=True)
+def _no_brochure_rebuild(monkeypatch):
+    # 테스트가 site_content/brochure.pdf 를 고쳐 쓰지 않게 한다. 최신인지는 아래 테스트가 따로 본다.
+    monkeypatch.setattr(build_static, "make_brochure", lambda: False)
 
 
 def test_static_site_posts_to_formspree_and_has_no_server_paths(tmp_path):
@@ -100,3 +108,35 @@ def test_search_title_structured_data_and_404(tmp_path):
     assert "--ink-3: #677382;" in html
     for logo in ("logo-h.png", "logo-h-white.png", "symbol-white.png"):
         assert (out / "static" / logo).stat().st_size < 40_000, logo
+
+
+def test_brochure_follows_site_content():
+    html = build_static.render_brochure()
+    # 홈페이지와 같은 문구: 생기부 예시, 새 태그, 교육 후기 수업
+    assert html.count("학교생활기록부 기재 예시") >= 3 and "생활기록부 기재 예시를 드립니다" in html
+    assert "<li>진로탐색</li>" in html and "<li>쇼호스트</li>" in html
+    for st in json.loads((build_static.CONTENT / "stories.json").read_text("utf-8")):
+        assert st["title"] in html, st["title"]
+    assert "5. 교육 후기" in html and "5. 활동 사진" not in html
+    assert "학생 얼굴, 이름, 학교 이름은 가렸습니다." in html
+    assert "www.gangsaitda.com" in html
+    assert "010-" not in html  # 교육원 전화번호는 싣지 않는다
+    # 사진은 작은 사본을 써서 PDF 를 가볍게 한다
+    for src in re.findall(r'src="(photos/[^"]+)"', html):
+        assert src.endswith("_t.jpg"), src
+        assert (build_static.CONTENT / src).exists(), src
+
+
+def test_committed_brochure_pdf_is_up_to_date():
+    # 템플릿·사진·문구를 바꾸고 build_static.py 를 다시 돌리지 않았으면 여기서 걸린다
+    stamp = build_static.brochure_stamp(build_static.render_brochure())
+    assert build_static.BROCHURE_HASH.read_text().strip() == stamp
+    pdf = build_static.BROCHURE_PDF.read_bytes()
+    assert pdf.startswith(b"%PDF") and len(pdf) < 3_000_000
+
+
+def test_keyboard_focus_is_visible(tmp_path):
+    out = build_static.build(tmp_path / "site")
+    for name in ("index.html", "privacy.html", "404.html"):
+        html = (out / name).read_text("utf-8")
+        assert re.search(r":focus-visible \{ outline: 3px solid", html), name

@@ -6,8 +6,9 @@
     python homepage/build_static.py            # docs/ 폴더에 만든다 (GitHub Pages 용)
     python homepage/build_static.py 다른폴더    # 다른 폴더에 만든다
 
-사진을 바꾸려면 site_content/photos/ 와 photos.json 을, 수업별 묶음(교육 후기)은 stories.json 을, 소개서는 site_content/brochure.pdf 를 바꾸고
-다시 실행하면 된다.
+사진을 바꾸려면 site_content/photos/ 와 photos.json 을, 수업별 묶음(교육 후기)은 stories.json 을 바꾸고 다시 실행하면 된다.
+회사소개서(brochure.pdf)는 templates/brochure.html 과 같은 사진·문구로 실행할 때마다 새로 만든다.
+내용이 그대로면 다시 만들지 않는다. 만들려면 node 와 Playwright 가 필요하고, 없으면 site_content/brochure.pdf 를 그대로 쓴다.
 """
 from __future__ import annotations
 
@@ -16,8 +17,11 @@ import io
 import json
 import re
 import shutil
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
+from urllib.parse import unquote
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
@@ -117,6 +121,81 @@ def render_404() -> str:
     return env.get_template("404.html").render()
 
 
+BROCHURE_PDF = CONTENT / "brochure.pdf"
+BROCHURE_HASH = CONTENT / "brochure.hash"  # 소개서를 만든 내용의 지문. 같으면 다시 만들지 않는다.
+HTML_TO_PDF = HERE / "tools" / "html_to_pdf.cjs"
+BROCHURE_DATE = "2026.12"  # 표지의 Date 칸. 소개서 내용을 크게 바꾸면 함께 바꾼다.
+ASSET_REF = re.compile(r'(?:src|href)="((?:photos|static|fonts)/[^"]+)"|url\("((?:photos|static|fonts)/[^"]+)"\)')
+
+
+def _link(url: str) -> dict:
+    text = unquote(url).split("://", 1)[-1].rstrip("/")
+    if text.startswith("www.youtube.com"):
+        text = text[4:]
+    return {"url": url, "text": text}
+
+
+def render_brochure() -> str:
+    """회사소개서 HTML. 경로는 site_content 폴더 기준 상대 경로다 (photos/…, static/…, fonts/…)."""
+    env = Environment(loader=FileSystemLoader(str(HERE / "templates")), autoescape=select_autoescape(["html"]))
+    photos = json.loads((CONTENT / "photos.json").read_text("utf-8")) if (CONTENT / "photos.json").exists() else []
+    stories = json.loads((CONTENT / "stories.json").read_text("utf-8")) if (CONTENT / "stories.json").exists() else []
+    sys.path.insert(0, str(HERE))
+    from app import build_stories
+
+    stories = build_stories(stories, photos)
+    for st in stories:
+        for p in st["photos"] + st.get("works", []):
+            thumb = f"photos/{p['id']}_t.jpg"
+            p["src"] = thumb if (CONTENT / thumb).exists() else f"photos/{p['id']}.jpg"
+    site = site_config()
+    img = {k: f"static/{k.replace('_', '-')}.png" for k in ("logo_h", "logo_h_white", "logo_v_white", "symbol_white")}
+    return env.get_template("brochure.html").render(
+        site=site, links={k: _link(v) for k, v in site["links"].items() if v}, stories=stories, img=img,
+        font=FONT_FILE, year=BROCHURE_DATE)
+
+
+def brochure_stamp(html: str) -> str:
+    """소개서 HTML 과 거기 쓰인 사진·로고·글꼴, PDF 변환 도구까지 합친 지문."""
+    digest = hashlib.sha256(html.encode("utf-8"))
+    for m in ASSET_REF.finditer(html):
+        rel = m.group(1) or m.group(2)
+        src = (HERE / rel) if rel.startswith("static/") else (CONTENT / rel)
+        digest.update(rel.encode() + (src.read_bytes() if src.exists() else b""))
+    digest.update(HTML_TO_PDF.read_bytes())
+    return digest.hexdigest()
+
+
+def make_brochure() -> bool:
+    """site_content/brochure.pdf 를 지금 내용으로 새로 만든다. 새로 만들었으면 True."""
+    html = render_brochure()
+    stamp = brochure_stamp(html)
+    if BROCHURE_PDF.exists() and BROCHURE_HASH.exists() and BROCHURE_HASH.read_text().strip() == stamp:
+        return False
+    node = shutil.which("node")
+    if not node:
+        print("node 가 없어 회사소개서를 새로 만들지 못했습니다. 예전 PDF 를 그대로 씁니다.")
+        return False
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        # 사진·로고·글꼴을 찾을 수 있게 기준 주소를 site_content 로 잡는다 (static 은 따로 연결).
+        (tmp / "static").symlink_to(HERE / "static", target_is_directory=True)
+        for sub in ("photos", "fonts"):
+            (tmp / sub).symlink_to(CONTENT / sub, target_is_directory=True)
+        (tmp / "brochure.html").write_text(html, "utf-8")
+        pdf = tmp / "brochure.pdf"
+        try:
+            subprocess.run([node, str(HTML_TO_PDF), str(tmp / "brochure.html"), str(pdf)],
+                           check=True, timeout=180, capture_output=True, text=True)
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as err:
+            detail = getattr(err, "stderr", "") or ""
+            print(f"회사소개서를 새로 만들지 못했습니다. 예전 PDF 를 그대로 씁니다. {detail.strip()[:300]}")
+            return False
+        shutil.copy(pdf, BROCHURE_PDF)
+    BROCHURE_HASH.write_text(stamp + "\n", "utf-8")
+    return True
+
+
 def subset_font(src: Path, texts: list[str]) -> bytes:
     """페이지에 실제로 나오는 글자만 남긴 글꼴을 만든다 (2MB → 100KB 안팎).
 
@@ -144,6 +223,8 @@ def subset_font(src: Path, texts: list[str]) -> bytes:
 
 
 def build(out: Path = DEFAULT_OUT) -> Path:
+    if make_brochure():
+        print("회사소개서를 새로 만들었습니다: site_content/brochure.pdf")
     html = render_index()
     privacy = render_privacy()
     notfound = render_404()

@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>한국엑스퍼트교육원 회사소개서</title>
+<style>
+  @font-face { font-family: "Pretendard Variable"; src: url("{{ font }}") format("woff2-variations"); font-weight: 45 920; }
+  @page { size: A4; margin: 0; }
+  :root {
+    --navy: #152b3d; --teal: #223e49; --blue: #3182f6; --blue-soft: #e8f3ff; --sky: #7cc1ff;
+    --ink: #191f28; --ink-2: #4e5968; --ink-3: #677382; --line: #e5e8eb; --bg-2: #f5f7fa;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: "Pretendard Variable", sans-serif; color: var(--ink); font-size: 9.6pt; line-height: 1.7;
+         word-break: keep-all; letter-spacing: -.01em; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  h1, h2, h3, h4, p, ul, ol { margin: 0; padding: 0; }
+  ul, ol { list-style: none; }
+
+  .page { position: relative; width: 210mm; height: 297mm; padding: 26mm 18mm 22mm; overflow: hidden; page-break-after: always; break-after: page; }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+  .run-head { position: absolute; top: 11mm; left: 18mm; right: 18mm; display: flex; justify-content: space-between; font-size: 7pt; color: var(--ink-3); }
+  .run-foot { position: absolute; bottom: 10mm; left: 18mm; right: 18mm; display: flex; justify-content: space-between; align-items: center; font-size: 7pt; color: var(--ink-3); }
+  .run-foot img { height: 5.2mm; }
+  .part { font-size: 7.5pt; color: var(--ink-3); margin-bottom: 4mm; }
+  h2 { font-size: 21pt; font-weight: 800; letter-spacing: -.035em; line-height: 1.25; margin-bottom: 4mm; }
+  .lead { color: var(--ink-2); font-size: 10pt; margin-bottom: 8mm; }
+  .rule { border-top: 1px solid var(--ink); }
+
+  /* 표지 */
+  .cover { background: var(--teal); color: #fff; padding: 0 18mm; }
+  .cover .meta { position: absolute; top: 18mm; left: 18mm; right: 18mm; border-top: 1px solid rgba(255,255,255,.3); padding-top: 5mm; display: grid; grid-template-columns: repeat(3, 1fr); font-size: 7pt; }
+  .cover .meta small { display: block; color: rgba(255,255,255,.6); }
+  .cover .meta b { font-size: 8.5pt; }
+  .cover .shield { position: absolute; top: 52mm; right: 10mm; width: 108mm; opacity: .07; }
+  .cover .body { position: absolute; left: 18mm; right: 18mm; bottom: 18mm; }
+  .cover .eyebrow { font-size: 8pt; letter-spacing: .2em; color: rgba(255,255,255,.7); margin-bottom: 7mm; }
+  .cover h1 { font-size: 40pt; line-height: 1.18; font-weight: 800; letter-spacing: -.04em; margin-bottom: 9mm; }
+  .cover h1 em { font-style: normal; color: var(--sky); }
+  .cover .bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 10mm; }
+  .cover .bottom p { font-size: 10pt; line-height: 1.8; color: rgba(255,255,255,.86); max-width: 118mm; }
+  .cover .bottom img { width: 38mm; }
+
+  /* 1. 교육원 */
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12mm; }
+  .intro p { color: var(--ink-2); margin-bottom: 4.5mm; font-size: 9.8pt; line-height: 1.85; }
+  .intro p b { color: var(--ink); }
+  .intro p.strong { color: var(--ink); font-weight: 700; }
+  .sign { margin-top: 9mm; }
+  .sign small { display: block; color: var(--ink-3); font-size: 7.5pt; }
+  .sign b { font-size: 11pt; letter-spacing: .2em; }
+  .points { border-top: 1px solid var(--ink); }
+  .points li { display: grid; grid-template-columns: 11mm 1fr; padding: 4.2mm 0; border-bottom: 1px solid var(--line); }
+  .points .n { color: var(--blue); font-weight: 700; font-size: 8pt; padding-top: .6mm; }
+  .points h3 { font-size: 10pt; font-weight: 700; margin-bottom: 1mm; }
+  .points p { font-size: 8.4pt; color: var(--ink-2); line-height: 1.7; }
+
+  /* 숫자 */
+  .data { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); padding: 5mm 0 6mm; margin-bottom: 10mm; }
+  .data h4 { font-size: 8pt; margin-bottom: 4mm; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .stats b { display: block; font-size: 30pt; font-weight: 800; letter-spacing: -.04em; line-height: 1.1; color: var(--navy); }
+  .stats b small { font-size: 14pt; margin-left: 1mm; }
+  .stats span { font-size: 8.4pt; color: var(--ink-2); }
+  .eighty { background: var(--navy); color: #fff; border-radius: 3mm; padding: 10mm 11mm; display: flex; align-items: center; gap: 10mm; margin-bottom: 8mm; }
+  .eighty .big { font-size: 46pt; font-weight: 800; color: var(--sky); letter-spacing: -.04em; line-height: 1; }
+  .eighty h3 { font-size: 13pt; margin-bottom: 2mm; }
+  .eighty p { font-size: 8.8pt; color: rgba(255,255,255,.82); }
+  .bar { display: flex; height: 9mm; border-radius: 1.5mm; overflow: hidden; font-size: 7.6pt; font-weight: 700; }
+  .bar div { display: flex; align-items: center; padding: 0 4mm; }
+  .bar .a { width: 80%; background: var(--blue); color: #fff; }
+  .bar .b { width: 20%; background: #e5e8eb; color: var(--ink-2); justify-content: center; }
+  .bar-cap { font-size: 7.5pt; color: var(--ink-3); margin-top: 2mm; }
+
+  /* 교육 분야 */
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; margin-bottom: 7mm; }
+  .field { border: 1px solid var(--line); border-radius: 3mm; padding: 6mm 6mm 5.5mm; }
+  .field small { display: block; font-size: 6.5pt; letter-spacing: .12em; color: var(--ink-3); font-weight: 600; margin-bottom: 1.5mm; }
+  .field h3 { font-size: 12pt; margin-bottom: 2.5mm; }
+  .field p { font-size: 8.3pt; color: var(--ink-2); line-height: 1.7; margin-bottom: 4mm; }
+  .tags { display: flex; flex-wrap: wrap; gap: 1.6mm; }
+  .tags li { background: var(--bg-2); color: var(--ink-2); font-size: 7pt; padding: .9mm 2.6mm; border-radius: 1.2mm; }
+  .field.dark { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .field.dark small { color: rgba(255,255,255,.6); }
+  .field.dark p { color: rgba(255,255,255,.82); }
+  .field.dark .tags li { background: rgba(255,255,255,.13); color: #fff; }
+  .forms { display: flex; align-items: center; gap: 2.5mm; font-size: 8pt; font-weight: 700; }
+  .forms span { border: 1px solid var(--line); border-radius: 10mm; padding: 1.2mm 4.5mm; font-weight: 600; }
+  .forms span:first-child { border: 0; padding-left: 0; }
+
+  /* 캠프 운영 방식 */
+  table { width: 100%; border-collapse: collapse; margin-bottom: 9mm; font-size: 8.8pt; }
+  th, td { text-align: left; padding: 3.6mm 2mm; border-bottom: 1px solid var(--line); vertical-align: top; }
+  thead th { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); font-size: 8pt; }
+  tbody th { width: 46mm; font-weight: 500; color: var(--ink-3); }
+  .boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; margin-bottom: 4mm; }
+  .box { background: var(--bg-2); border-radius: 3mm; padding: 6mm 7mm; }
+  .box.blue { background: var(--blue-soft); }
+  .box h4 { font-size: 9.6pt; margin-bottom: 3mm; }
+  .box.blue h4 { color: var(--blue); }
+  .box li { position: relative; padding-left: 3.5mm; font-size: 8.5pt; line-height: 1.9; }
+  .box li::before { content: ""; position: absolute; left: 0; top: 2.4mm; width: 1.1mm; height: 1.1mm; border-radius: 50%; background: var(--ink-3); }
+  .note { font-size: 7.6pt; color: var(--ink-3); }
+
+  /* 진행 절차 */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 7mm; margin-bottom: 9mm; border-top: 1px solid var(--ink); }
+  .steps li { padding: 5mm 0 7mm; border-bottom: 1px solid var(--line); }
+  .steps .n { color: var(--blue); font-weight: 700; font-size: 8pt; }
+  .steps h3 { font-size: 11pt; margin: 1.5mm 0 2mm; }
+  .steps p { font-size: 8.3pt; color: var(--ink-2); line-height: 1.7; }
+  .s2b { display: flex; align-items: center; gap: 7mm; background: var(--blue-soft); border-radius: 3mm; padding: 7mm 8mm; margin-bottom: 7mm; font-size: 8.6pt; color: var(--ink-2); }
+  .s2b .mark { font-size: 16pt; font-weight: 800; color: var(--navy); }
+  .s2b b { color: var(--ink); }
+
+  /* 교육 후기 */
+  .story-label { display: inline-block; font-size: 7.4pt; font-weight: 700; color: var(--blue); background: var(--blue-soft); border-radius: 1.2mm; padding: .7mm 2.4mm; margin-bottom: 2.5mm; }
+  .story h3 { font-size: 14pt; letter-spacing: -.03em; margin-bottom: 2.5mm; }
+  .chips { display: flex; flex-wrap: wrap; gap: 1.6mm; margin-bottom: 3.5mm; }
+  .chips li { border: 1px solid var(--line); border-radius: 10mm; padding: .5mm 2.8mm; font-size: 7.3pt; color: var(--ink-2); }
+  .story .summary { font-size: 9.2pt; color: var(--ink-2); margin-bottom: 4mm; }
+  .flow { border-top: 1px solid var(--ink); margin-bottom: 6mm; }
+  .flow li { display: grid; grid-template-columns: 34mm 1fr; padding: 2.4mm 0; border-bottom: 1px solid var(--line); font-size: 8.6pt; }
+  .flow b { color: var(--navy); }
+  .flow span { color: var(--ink-2); }
+  .grid { display: grid; gap: 4mm; }
+  .grid.c3 { grid-template-columns: repeat(3, 1fr); }
+  .grid.c2 { grid-template-columns: repeat(2, 1fr); }
+  .grid.wide figure .img { aspect-ratio: 3 / 2; }
+  figure { margin: 0; }
+  figure .img { position: relative; aspect-ratio: 4 / 3; border-radius: 2mm; overflow: hidden; background: var(--bg-2); }
+  figure img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  figure.contain img { object-fit: contain; }
+  figure .badge { position: absolute; left: 2mm; top: 2mm; background: var(--navy); color: #fff; font-size: 6.4pt; font-weight: 700; padding: .4mm 2mm; border-radius: 1mm; }
+  figcaption { font-size: 7.4pt; color: var(--ink-2); margin-top: 1.6mm; line-height: 1.5; }
+  .sub-h { font-size: 10pt; font-weight: 700; margin: 0 0 3mm; display: flex; align-items: center; gap: 2mm; }
+  .sub-h::before { content: ""; width: 1mm; height: 3.6mm; background: var(--blue); border-radius: .5mm; }
+  .story + .story { margin-top: 9mm; padding-top: 8mm; border-top: 1px solid var(--line); }
+  .privacy { font-size: 7.6pt; color: var(--ink-3); margin-top: 5mm; }
+
+  /* 문의 */
+  .contact { background: var(--navy); color: #fff; }
+  .contact .run-head, .contact .run-foot { color: rgba(255,255,255,.55); }
+  .contact .logo { width: 60mm; margin-bottom: 14mm; }
+  .contact h2 { font-size: 24pt; line-height: 1.35; margin-bottom: 6mm; }
+  .contact .lead { color: rgba(255,255,255,.8); }
+  .cards { position: absolute; left: 18mm; right: 18mm; bottom: 34mm; display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .card { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); border-radius: 3mm; padding: 6mm 6mm; }
+  .card small { display: block; font-size: 6.6pt; letter-spacing: .1em; color: rgba(255,255,255,.6); margin-bottom: 1.5mm; }
+  .card b { font-size: 9pt; font-weight: 600; word-break: break-all; }
+  .card a { color: inherit; text-decoration: none; }
+  .biz { position: absolute; left: 18mm; right: 18mm; bottom: 22mm; font-size: 7pt; color: rgba(255,255,255,.6); }
+</style>
+</head>
+<body>
+{%- macro head(part) %}<div class="run-head"><span>한국엑스퍼트교육원 회사소개서</span><span>{{ part }}</span></div>{% endmacro %}
+{%- macro foot(n, logo) %}<div class="run-foot"><img src="{{ logo or img.logo_h }}" alt=""><span>{{ n }}</span></div>{% endmacro %}
+{%- macro fig(p, badge='', cls='') %}<figure class="{{ cls }}"><div class="img"><img src="{{ p.src }}" alt="{{ p.caption }}">{% if badge %}<span class="badge">{{ badge }}</span>{% endif %}</div>{% if p.caption %}<figcaption>{{ p.caption }}</figcaption>{% endif %}</figure>{% endmacro %}
+{%- macro story_text(st) %}
+  {% if st.label %}<span class="story-label">{{ st.label }}</span>{% endif %}
+  <h3>{{ st.title }}</h3>
+  {% if st.meta %}<ul class="chips">{% for m in st.meta %}<li>{{ m }}</li>{% endfor %}</ul>{% endif %}
+  {% if st.summary %}<p class="summary">{{ st.summary }}</p>{% endif %}
+  {% if st.flow %}<ol class="flow">{% for f in st.flow %}{% set parts = f.split(' ', 1) %}{% set rest = parts[1].split(': ', 1) if parts|length == 2 else [] %}
+    <li>{% if rest|length == 2 %}<b>{{ parts[0] }} {{ rest[0] }}</b><span>{{ rest[1] }}</span>{% else %}<span>{{ f }}</span>{% endif %}</li>{% endfor %}</ol>{% endif %}
+{%- endmacro %}
+
+<!-- 1. 표지 -->
+<section class="page cover">
+  <div class="meta">
+    <div><small>Institute</small><b>한국엑스퍼트교육원</b></div>
+    <div><small>Director</small><b>대표 박 서 현</b></div>
+    <div><small>Date</small><b>{{ year }}</b></div>
+  </div>
+  <img class="shield" src="{{ img.symbol_white }}" alt="">
+  <div class="body">
+    <div class="eyebrow">COMPANY PROFILE</div>
+    <h1>배움이<br><em>진로</em>가 되는 교육</h1>
+    <div class="bottom">
+      <p>AI 교육부터 취업·진로, 직업체험, 창업, NCS 교육까지. 학교와 기관의 일정·예산·대상에 맞춰 수업을 설계하고, 강사 배치부터 결과보고서까지 교육원이 함께 운영합니다.</p>
+      <img src="{{ img.logo_v_white }}" alt="한국엑스퍼트교육원">
+    </div>
+  </div>
+</section>
+
+<!-- 2. 교육원 소개 -->
+<section class="page">
+  {{ head('Part 1.') }}
+  <div class="part">Part 1.</div>
+  <h2>1. 한국엑스퍼트교육원</h2>
+  <div class="two">
+    <div class="intro">
+      <p>한국엑스퍼트교육원은 부산에 자리한 교육 전문 기관입니다. 학생들이 자신의 강점을 발견하고 미래를 준비할 수 있도록 <b>AI · 취업·진로 · 직업체험 · 창업 · NCS</b> 교육을 기획하고 운영합니다.</p>
+      <p class="strong">이론 설명은 20%, 학생이 직접 해 보는 활동이 80%인 수업입니다.</p>
+      <p>학교와 기관은 원하는 주제만 정해 주시면 됩니다. 차시 구성과 강사 배치, 교재·활동지와 실습 재료, 운영 후 결과보고서까지 <b>교육원이 수업 운영을 맡아</b> 진행합니다.</p>
+      <p>S2B 학교장터 등록 업체로, 2천만원 이하 교육은 학교에서 S2B로 바로 견적을 요청하고 계약하실 수 있습니다.</p>
+      <div class="sign"><small>한국엑스퍼트교육원 대표</small><b>박 서 현</b></div>
+    </div>
+    <ol class="points">
+      <li><span class="n">01</span><div><h3>이론보다 활동, 수업의 80%</h3><p>설명은 짧게, 직접 해 보는 시간은 길게. 수업 시간의 80%를 학생이 손과 머리로 움직이는 활동으로 채웁니다.</p></div></li>
+      <li><span class="n">02</span><div><h3>학교에 맞춘 설계</h3><p>예산·일정·교육과정에 맞춰 차시 수, 대상 반, 내용을 조정합니다. 2차시 단축형이나 학년 전체 동시 운영도 가능합니다.</p></div></li>
+      <li><span class="n">03</span><div><h3>반마다 전담 강사</h3><p>반마다 강사 1명이 들어가 모둠 활동과 실습을 이끕니다.</p></div></li>
+      <li><span class="n">04</span><div><h3>꾸준한 강사 역량 강화</h3><p>강의 품질을 위해 강사 역량 강화 수업을 꾸준히 진행합니다. 어느 강사가 맡아도 같은 수준의 수업이 되도록 합니다.</p></div></li>
+      <li><span class="n">05</span><div><h3>준비부터 마무리까지</h3><p>교재·활동지와 기본 실습 재료를 준비하고, 운영 후 사진과 만족도 결과를 담은 결과보고서, 학생별 수료증, 학교생활기록부 기재 예시를 드립니다.</p></div></li>
+      <li><span class="n">06</span><div><h3>S2B 학교장터 계약</h3><p>S2B 학교장터 등록 업체입니다. 2천만원 이하 교육은 학교에서 S2B로 바로 견적을 요청하고 계약하실 수 있습니다.</p></div></li>
+    </ol>
+  </div>
+  {{ foot(2) }}
+</section>
+
+<!-- 3. 숫자 -->
+<section class="page">
+  {{ head('Part 1.') }}
+  <div class="part">Part 1.</div>
+  <h2>숫자로 보는 교육원</h2>
+  <p class="lead">캠프에 참여한 학생들이 직접 답한 결과입니다.</p>
+  <div class="data">
+    <h4>[Data-1] 캠프 참여 학생 만족도</h4>
+    <div class="stats">
+      <div><b>92<small>%</small></b><span>“다시 참여하고 싶다”</span></div>
+      <div><b>88<small>%</small></b><span>“진로·관심사를 찾는 데 도움이 됐다”</span></div>
+      <div><b>1,000<small>+</small></b><span>누적 참여 학생</span></div>
+    </div>
+  </div>
+  <div class="eighty">
+    <div class="big">80%</div>
+    <div><h3>수업 시간의 80%는 학생의 활동입니다</h3><p>강사가 말하는 시간은 20%. 나머지는 학생이 직접 만들고, 써 보고, 발표하는 시간입니다. 초·중·고 모두 같은 원칙으로 운영합니다.</p></div>
+  </div>
+  <div class="bar"><div class="a">활동 · 실습 · 발표 80%</div><div class="b">이론 20%</div></div>
+  <p class="bar-cap">한 차시(45~50분) 기준 수업 구성</p>
+  {{ foot(3) }}
+</section>
+
+<!-- 4. 교육 분야 -->
+<section class="page">
+  {{ head('Part 2.') }}
+  <div class="part">Part 2.</div>
+  <h2>2. 교육 분야</h2>
+  <p class="lead">다섯 가지 분야를 중심으로, 대상과 목적에 맞게 프로그램을 구성합니다.</p>
+  <div class="fields">
+    <div class="field"><small>AI EDUCATION</small><h3>AI 교육</h3><p>생성형 AI를 직접 써 보며 배우는 실습형 수업입니다. AI를 공부와 진로 탐색에 올바르게 활용하는 방법을 익히고, AI를 활용한 주제탐구 수업도 운영합니다.</p><ul class="tags"><li>AI 활용 실습</li><li>AI 활용 주제탐구</li><li>초·중·고 맞춤</li></ul></div>
+    <div class="field"><small>CAREER</small><h3>취업·진로</h3><p>나를 표현하는 글과 말을 다듬습니다. 자기소개서부터 면접, 스피치, 이미지까지 실전처럼 연습합니다.</p><ul class="tags"><li>진로탐색</li><li>자기소개서</li><li>면접</li><li>스피치</li><li>이미지</li></ul></div>
+    <div class="field"><small>JOB EXPERIENCE</small><h3>직업체험</h3><p>직업 현장을 교실로 옮겨 와 역할을 맡고 미션을 해결하며 직업의 세계를 몸으로 경험합니다.</p><ul class="tags"><li>쇼호스트</li><li>서비스·항공·호텔</li><li>미래직업</li><li>역할·미션형</li></ul></div>
+    <div class="field"><small>STARTUP</small><h3>창업</h3><p>아이디어를 찾고 다듬어 발표하기까지, 창업의 과정을 직접 해 보며 도전하는 힘을 기릅니다.</p><ul class="tags"><li>창업 정규 과정</li><li>창업캠프</li></ul></div>
+    <div class="field"><small>NCS</small><h3>NCS 교육</h3><p>특성화고 학생을 위한 국가직무능력표준(NCS) 수업입니다. 취업을 앞둔 학생이 직무에 필요한 능력을 활동으로 익히고, 학과와 학년에 맞춰 내용을 구성합니다.</p><ul class="tags"><li>특성화고</li><li>NCS 직업기초능력</li><li>취업 준비</li></ul></div>
+    <div class="field dark"><small>TOURISM × AI</small><h3>AI 투어 메이커</h3><p>관광 분야 취업을 준비하는 분들을 위한 과정입니다. 여행상품을 기획하고, AI로 홍보물과 자기소개서·면접까지 준비합니다.</p><ul class="tags"><li>여행상품 기획</li><li>AI 홍보물</li><li>AI 자소서·면접</li></ul></div>
+  </div>
+  <div class="forms"><span>운영 형태</span><span>캠프</span><span>특강</span><span>연수</span><span>방과후</span></div>
+  {{ foot(4) }}
+</section>
+
+<!-- 5. 캠프 운영 방식 -->
+<section class="page">
+  {{ head('Part 3.') }}
+  <div class="part">Part 3.</div>
+  <h2>3. 캠프 운영 방식</h2>
+  <p class="lead">가장 많이 선택하는 기본형입니다. 학교 예산·일정·교육과정에 맞춰 차시 수, 대상 반, 내용을 조정해 드립니다.</p>
+  <table>
+    <thead><tr><th>구분</th><th>기본형</th></tr></thead>
+    <tbody>
+      <tr><th>대상</th><td>초·중·고 학급 단위 (특성화고 NCS 과정 포함)</td></tr>
+      <tr><th>차시</th><td>4차시 · 2차시 단축형, 학년 전체 동시 운영 가능</td></tr>
+      <tr><th>강사</th><td>반마다 강사 1명 전담</td></tr>
+      <tr><th>수업 방식</th><td>모둠 활동·실습·발표 중심 (활동 80% · 이론 20%)</td></tr>
+      <tr><th>계약</th><td>S2B 학교장터 (2천만원 이하 학교 직접 계약) · 일반 계약</td></tr>
+    </tbody>
+  </table>
+  <div class="boxes">
+    <div class="box blue"><h4>기본 제공</h4><ul><li>강사료</li><li>교재·활동지, 기본 실습 재료</li><li>부산·울산·경남 강사 교통비</li><li>결과보고서 (사진·만족도 결과)</li><li>학교생활기록부 기재 예시</li><li>학생별 수료증</li></ul></div>
+    <div class="box"><h4>별도 옵션</h4><ul><li>AI 실습용 태블릿·노트북 대여</li><li>추가 키트·대형 출력물</li><li>시상품</li><li>부산·울산·경남 밖 출장비</li></ul></div>
+  </div>
+  <p class="note">※ 비용은 반 수·차시·내용에 맞춰 견적서로 안내해 드립니다. 특강·기업 연수·방과후 등 다른 형태도 같은 방식으로 안내합니다.</p>
+  {{ foot(5) }}
+</section>
+
+<!-- 6. 진행 절차 -->
+<section class="page">
+  {{ head('Part 4.') }}
+  <div class="part">Part 4.</div>
+  <h2>4. 진행 절차</h2>
+  <p class="lead">문의부터 결과보고서까지, 담당 선생님의 일이 줄어들도록 교육원이 챙깁니다.</p>
+  <ol class="steps">
+    <li><span class="n">01</span><h3>문의</h3><p>메일이나 홈페이지 문의창으로 연락 주세요</p></li>
+    <li><span class="n">02</span><h3>협의</h3><p>대상·일정·내용을 함께 정합니다</p></li>
+    <li><span class="n">03</span><h3>견적서</h3><p>맞춤 프로그램과 견적서를 보내 드립니다</p></li>
+    <li><span class="n">04</span><h3>계약</h3><p>학교는 S2B 학교장터로 계약할 수 있습니다</p></li>
+    <li><span class="n">05</span><h3>운영</h3><p>반마다 강사가 들어가 수업합니다</p></li>
+    <li><span class="n">06</span><h3>결과보고</h3><p>사진·만족도 결과보고서, 수료증, 생활기록부 기재 예시를 드립니다</p></li>
+  </ol>
+  <div class="s2b"><span class="mark">S2B</span><p><b>학교 담당 선생님께.</b> 한국엑스퍼트교육원은 S2B 학교장터 등록 업체입니다. 2천만원 이하 교육은 학교에서 S2B로 바로 견적을 요청하고 계약하실 수 있어, 별도 입찰 절차 없이 진행됩니다.</p></div>
+  <div class="boxes">
+    <div class="box"><h4>학교가 준비할 것</h4><ul><li>원하는 주제와 대상 반</li><li>가능한 날짜와 차시</li><li>교실 (AI 수업은 와이파이)</li></ul></div>
+    <div class="box"><h4>교육원이 준비할 것</h4><ul><li>차시 구성과 강사 배치</li><li>교재·활동지·실습 재료</li><li>결과보고서와 수료증</li><li>학교생활기록부 기재 예시</li></ul></div>
+  </div>
+  {{ foot(6) }}
+</section>
+
+<!-- 7~. 교육 후기: 첫 수업은 사진 한 쪽 + 학생 작품 한 쪽, 나머지 수업은 사진이 적으면 작품 쪽에 함께, 아니면 한 쪽씩 -->
+{%- set n = namespace(page=7) %}
+{%- macro photo_grid(ps) %}
+    {%- if ps|length <= 2 %}<div class="grid c2">{% for p in ps %}{{ fig(p) }}{% endfor %}</div>
+    {%- else %}<div class="grid c2 wide">{% for p in ps[:6] %}{{ fig(p) }}{% endfor %}</div>{% endif %}
+{%- endmacro %}
+{%- if stories %}
+{%- set first = stories[0] %}
+{%- set side = stories[1] if first.works and stories|length > 1 and stories[1].photos|length <= 2 else none %}
+{%- set rest = stories[2:] if side else stories[1:] %}
+<section class="page">
+  {{ head('Part 5.') }}
+  <div class="part">Part 5.</div>
+  <h2>5. 교육 후기</h2>
+  <p class="lead">학교에서 실제로 진행한 수업입니다. 무엇을, 어떤 순서로 했는지 사진과 함께 보여 드립니다.</p>
+  <div class="story">
+    {{ story_text(first) }}
+    <div class="grid c3">{% for p in first.photos[:6] %}{{ fig(p) }}{% endfor %}</div>
+  </div>
+  {{ foot(n.page) }}{% set n.page = n.page + 1 %}
+</section>
+{%- if first.works %}
+<section class="page">
+  {{ head('Part 5.') }}
+  <div class="story">
+    <h4 class="sub-h">학생 작품 · {{ first.title }}</h4>
+    <div class="grid c2">{% for p in first.works[:2] %}{{ fig(p, '학생 작품', 'contain') }}{% endfor %}</div>
+    {% if first.works|length > 2 %}<div class="grid c3" style="margin-top:4mm">{% for p in first.works[2:5] %}{{ fig(p, '학생 작품', 'contain') }}{% endfor %}</div>{% endif %}
+  </div>
+  {%- if side %}
+  <div class="story">
+    {{ story_text(side) }}
+    {{ photo_grid(side.photos) }}
+  </div>
+  {%- endif %}
+  {{ foot(n.page) }}{% set n.page = n.page + 1 %}
+</section>
+{%- endif %}
+{%- for st in rest %}
+<section class="page">
+  {{ head('Part 5.') }}
+  <div class="story">
+    {{ story_text(st) }}
+    {{ photo_grid(st.photos) }}
+  </div>
+  {%- if loop.last %}
+  <p class="privacy">학생 얼굴, 이름, 학교 이름은 가렸습니다.</p>
+  {%- endif %}
+  {{ foot(n.page) }}{% set n.page = n.page + 1 %}
+</section>
+{%- endfor %}
+{%- endif %}
+
+<!-- 마지막. 문의 -->
+<section class="page contact">
+  {{ head('Contact.') }}
+  <img class="logo" src="{{ img.logo_h_white }}" alt="한국엑스퍼트교육원">
+  <h2>학생이 자기 진로를 말하는<br>그 순간까지 함께합니다</h2>
+  <p class="lead">첫 문의부터 결과보고서까지, 담당 선생님이 혼자 떠안는 일이 없도록 하겠습니다.</p>
+  <div class="cards">
+    <div class="card"><small>EMAIL</small><b><a href="mailto:{{ site.contact.email }}">{{ site.contact.email }}</a></b></div>
+    <div class="card"><small>ADDRESS</small><b>{{ site.contact.address }}</b></div>
+    {%- for key, label in [('blog', 'BLOG'), ('youtube', 'YOUTUBE'), ('gangsaitda', '강사잇다 · 강사 공고 모음'), ('gyoannote', '교안노트 · 강의교안 스토어')] if links[key] %}
+    <div class="card"><small>{{ label }}</small><b><a href="{{ links[key].url }}">{{ links[key].text }}</a></b></div>
+    {%- endfor %}
+  </div>
+  <p class="biz">상호 한국엑스퍼트교육원 · 대표 박서현 · 사업자등록번호 169-10-02403 · S2B 학교장터 등록 업체</p>
+  <div class="run-foot"><span></span><span>{{ n.page }}</span></div>
+</section>
+</body>
+</html>

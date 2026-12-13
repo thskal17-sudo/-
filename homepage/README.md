@@ -61,7 +61,10 @@ http://localhost:8080/admin 이 관리자 페이지입니다.
 - **문의창:** `https://formspree.io/f/xwlvodan` 으로 보내고, Formspree 가 등록된 메일(koexpert@naver.com)로 전달합니다.
   무료 요금제는 한 달 50건까지입니다. 양식 주소를 바꾸려면 `build_static.py` 의 `FORM_ENDPOINT` 를 고치고 다시 만듭니다.
 - **내용 고치기:** 글은 `homepage/templates/index.html`, 사진은 `homepage/site_content/photos/` + `photos.json`,
-  소개서는 `homepage/site_content/brochure.pdf` 를 바꾼 뒤 `python homepage/build_static.py` 를 다시 실행하고 커밋합니다.
+  수업별 묶음은 `stories.json` 을 바꾼 뒤 `python homepage/build_static.py` 를 다시 실행하고 커밋합니다.
+- **회사소개서 PDF:** `homepage/templates/brochure.html` 로 만듭니다. 같은 사진·수업 묶음을 쓰므로 홈페이지를 다시 만들 때
+  소개서도 함께 새로 만들어집니다 (내용이 그대로면 건너뜁니다). 소개서 문구는 `brochure.html` 에서 고칩니다.
+  만들 때 node 와 Playwright 가 필요하고, 없으면 예전 `site_content/brochure.pdf` 를 그대로 씁니다.
 - **도메인 연결:** Settings → Pages → Custom domain 에 산 도메인을 넣고, 도메인 업체에서 안내대로 DNS 를 잡습니다.
 
 ## 개인정보처리방침

@@ -39,7 +39,7 @@ def _png(color=(200, 40, 40), size=(2400, 1800)) -> bytes:
 def test_index_renders_with_defaults(client):
     html = client.get("/").text
     assert "1. 한국엑스퍼트교육원</h2>" in html
-    assert 'href="https://gangsaitda.com"' in html
+    assert 'href="https://www.gangsaitda.com"' in html
     assert 'href="https://smartstore.naver.com/sangsangcareerdesign"' in html
     assert 'href="https://blog.naver.com/sangsangcareer"' in html
     assert 'is-pending" aria-disabled' not in html  # 바로가기 네 곳 모두 주소가 있다
@@ -64,7 +64,7 @@ def test_wrong_password_and_lockout(admin):
 
 def test_settings_change_public_links(admin):
     r = admin.post("/admin/settings", data={
-        "link_gangsaitda": "https://gangsaitda.com",
+        "link_gangsaitda": "https://www.gangsaitda.com",
         "link_gyoannote": "smartstore.naver.com/gyoannote",
         "link_blog": "https://blog.naver.com/koexpert",
         "link_youtube": "",
