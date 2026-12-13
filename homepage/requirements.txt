@@ -3,3 +3,5 @@ uvicorn>=0.27
 jinja2>=3.1
 python-multipart>=0.0.9
 pillow>=10
+# 정적 홈페이지를 만들 때 글꼴을 줄이는 데 쓴다 (build_static.py)
+fonttools[woff]>=4.40

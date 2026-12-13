@@ -1,5 +1,7 @@
 """서버 없이 올리는 정적 홈페이지(build_static.py) 테스트."""
 import importlib.util
+import json
+import re
 import sys
 from pathlib import Path
 
@@ -20,7 +22,9 @@ def test_static_site_posts_to_formspree_and_has_no_server_paths(tmp_path):
     # 서버 전용 절대 경로가 남아 있으면 GitHub Pages 의 하위 주소에서 깨진다
     for bad in ('"/static/', 'url("/static/', '"/photos/', '"/brochure.pdf', "/admin", "cdn.jsdelivr.net"):
         assert bad not in html, bad
-    assert 'url("fonts/PretendardVariable.woff2")' in html
+    font = re.search(r'url\("(fonts/pretendard-[0-9a-f]{10}\.woff2)"\)', html).group(1)
+    assert (out / font).stat().st_size < 300_000  # 페이지 글자만 남긴 글꼴 (원본은 2MB)
+    assert f'<link rel="preload" href="{font}"' in html
     assert 'href="brochure.pdf"' in html and "회사소개서" in html
 
     assert (out / ".nojekyll").exists()
@@ -30,7 +34,7 @@ def test_static_site_posts_to_formspree_and_has_no_server_paths(tmp_path):
     assert '<link rel="canonical" href="https://koexpert.co.kr/">' in html
     assert '<meta name="naver-site-verification" content="971a57149f5ea9038df211a780fb91f557d2ebfa">' in html
     assert '<meta name="google-site-verification" content="2JvdOfg3wB9W9VD5iXJJLr4LAz-_-vdNUUpvhqZc-SY">' in html
-    for rel in ("static/logo-h.png", "fonts/PretendardVariable.woff2", "brochure.pdf"):
+    for rel in ("static/logo-h.png", "brochure.pdf", "404.html"):
         assert (out / rel).exists(), rel
     # 사진 목록에 있는 사진은 전부 들어 있고, 홈페이지에서 가리킨다
     for p in build_static.json.loads((build_static.CONTENT / "photos.json").read_text("utf-8")):
@@ -79,3 +83,20 @@ def test_share_preview_and_consistency():
     assert (build_static.HERE / "static" / "og-image.jpg").exists()
     assert "<li>진로탐색</li>" in html and "<li>쇼호스트</li>" in html
     assert "결과보고서 · 수료증 제공" not in html and "생기부 예시 제공" in html
+
+
+def test_search_title_structured_data_and_404(tmp_path):
+    out = build_static.build(tmp_path / "site")
+    html = (out / "index.html").read_text("utf-8")
+    assert "<title>한국엑스퍼트교육원 | 부산 진로·취업·AI 교육 학교 출강</title>" in html
+    org = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.S).group(1))
+    assert org["@type"] == "EducationalOrganization" and org["email"] == "koexpert@naver.com"
+    assert "telephone" not in org
+    page = (out / "404.html").read_text("utf-8")
+    font = re.search(r'url\("(/fonts/pretendard-[0-9a-f]{10}\.woff2)"\)', page).group(1)
+    assert (out / font.lstrip("/")).exists()
+    assert 'href="/"' in page and 'noindex' in page and '"/static/logo-h.png"' in page
+    # 작은 회색 글씨도 읽기 쉬운 진하기 (흰 바탕 대비 4.5 이상)
+    assert "--ink-3: #677382;" in html
+    for logo in ("logo-h.png", "logo-h-white.png", "symbol-white.png"):
+        assert (out / "static" / logo).stat().st_size < 40_000, logo

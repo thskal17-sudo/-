@@ -8,7 +8,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>한국엑스퍼트교육원</title>
+<title>한국엑스퍼트교육원 | 부산 진로·취업·AI 교육 학교 출강</title>
 <meta name="description" content="한국엑스퍼트교육원은 부산·울산·경남 학교와 기관을 찾아가 AI 교육, 취업·진로, 직업체험, 창업, NCS 교육을 운영합니다. S2B 학교장터 등록 업체.">
 <meta property="og:title" content="한국엑스퍼트교육원">
 <meta property="og:description" content="AI 교육 · 취업·진로 · 직업체험 · 창업 · NCS. 학교와 기관에 맞춘 교육을 설계하고 운영합니다.">
@@ -21,6 +21,24 @@
 <meta property="og:locale" content="ko_KR">
 <meta property="og:site_name" content="한국엑스퍼트교육원">
 <meta name="twitter:card" content="summary_large_image">
+{%- set same_as = [] -%}
+{%- for k in ('blog', 'youtube') if site.links[k] %}{% set _ = same_as.append(site.links[k]) %}{% endfor %}
+{%- set org = {
+  "@context": "https://schema.org",
+  "@type": "EducationalOrganization",
+  "name": "한국엑스퍼트교육원",
+  "alternateName": "Korean Expert Education Institute",
+  "url": "https://koexpert.co.kr/",
+  "logo": "https://koexpert.co.kr/static/logo-v.png",
+  "image": "https://koexpert.co.kr/static/og-image.jpg",
+  "description": "부산·울산·경남 학교와 기관을 찾아가 AI 교육, 취업·진로, 직업체험, 창업, NCS 교육을 운영합니다.",
+  "email": site.contact.email,
+  "address": {"@type": "PostalAddress", "streetAddress": site.contact.address, "addressRegion": "부산광역시", "addressCountry": "KR"},
+  "areaServed": ["부산광역시", "울산광역시", "경상남도"],
+  "founder": {"@type": "Person", "name": "박서현"},
+  "sameAs": same_as
+} %}
+<script type="application/ld+json">{{ org | tojson }}</script>
 <link rel="icon" type="image/png" href="/static/favicon.png">
 <link rel="apple-touch-icon" href="/static/favicon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -33,7 +51,7 @@
     --blue-soft: #e8f3ff;
     --ink: #191f28;
     --ink-2: #4e5968;
-    --ink-3: #8b95a1;
+    --ink-3: #677382;
     --line: #e5e8eb;
     --line-dark: #191f28;
     --bg: #ffffff;
@@ -284,6 +302,8 @@
     width: 100%; padding: 13px 14px; border-radius: 10px; border: 1px solid #d1d6db; background: #fff;
     font: inherit; font-size: 16px; color: var(--ink); transition: border-color .15s ease, box-shadow .15s ease;
   }
+  /* 방문자가 치는 글자는 홈페이지 글꼴에 없을 수 있어 휴대폰·PC 기본 글꼴로 통일한다 */
+  .form input, .form textarea, .form select { font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; }
   textarea { min-height: 130px; resize: vertical; }
   input:focus, textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(49, 130, 246, .18); }
   .checks { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -323,7 +343,7 @@
   .footer-info { margin-top: 26px; line-height: 1.9; }
   .footer-info span { display: inline-block; margin-right: 16px; }
   .footer-info .privacy-link { display: inline-block; padding: 10px 0; color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-  .footer-copy { margin-top: 14px; color: rgba(255, 255, 255, .42); font-size: 13px; }
+  .footer-copy { margin-top: 14px; color: rgba(255, 255, 255, .62); font-size: 13px; }
 
   /* ---------- 화면 크기별 ---------- */
   @media (max-width: 1080px) {

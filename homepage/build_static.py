@@ -11,6 +11,8 @@
 """
 from __future__ import annotations
 
+import hashlib
+import io
 import json
 import re
 import shutil
@@ -34,7 +36,9 @@ GOOGLE_SITE_VERIFICATION = "2JvdOfg3wB9W9VD5iXJJLr4LAz-_-vdNUUpvhqZc-SY"
 DOMAIN = "koexpert.co.kr"
 
 FONT_CDN = '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">'
-FONT_LOCAL = ('<style>@font-face{font-family:"Pretendard Variable";src:url("fonts/PretendardVariable.woff2") '
+FONT_FILE = "fonts/PretendardVariable.woff2"  # 템플릿 안의 자리표시. build() 가 줄인 글꼴 파일 이름으로 바꾼다.
+FONT_LOCAL = ('<link rel="preload" href="fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>\n'
+              '<style>@font-face{font-family:"Pretendard Variable";src:url("fonts/PretendardVariable.woff2") '
               'format("woff2-variations");font-weight:45 920;font-display:swap}</style>')
 
 # 메일이 간 뒤 같은 내용을 카카오톡 알림 워커에도 보낸다. 실패해도 문의는 이미 메일로 갔으므로 조용히 넘긴다.
@@ -108,8 +112,41 @@ def render_privacy() -> str:
     return html
 
 
+def render_404() -> str:
+    env = Environment(loader=FileSystemLoader(str(HERE / "templates")), autoescape=select_autoescape(["html"]))
+    return env.get_template("404.html").render()
+
+
+def subset_font(src: Path, texts: list[str]) -> bytes:
+    """페이지에 실제로 나오는 글자만 남긴 글꼴을 만든다 (2MB → 100KB 안팎).
+
+    방문자가 문의창에 치는 글자는 휴대폰 기본 글꼴로 보이도록 입력칸 글꼴을 따로 정해 두었다.
+    fonttools 가 없으면 전체 글꼴을 그대로 쓴다.
+    """
+    try:
+        from fontTools import subset
+    except ImportError:
+        print("fonttools 가 없어 글꼴을 줄이지 않았습니다. pip install 'fonttools[woff]' 후 다시 만드세요.")
+        return src.read_bytes()
+    chars = set("".join(texts))
+    chars.update(chr(c) for c in range(0x20, 0x7F))  # 영문·숫자·기호 전부
+    chars.update("·…“”‘’–—→←×○●※①②③④⑤⑥⑦⑧⑨₩°")
+    opts = subset.Options()
+    opts.flavor = "woff2"
+    opts.layout_features = ["*"]
+    font = subset.load_font(str(src), opts)
+    sub = subset.Subsetter(opts)
+    sub.populate(text="".join(sorted(chars)))
+    sub.subset(font)
+    buf = io.BytesIO()
+    subset.save_font(font, buf, opts)
+    return buf.getvalue()
+
+
 def build(out: Path = DEFAULT_OUT) -> Path:
     html = render_index()
+    privacy = render_privacy()
+    notfound = render_404()
     out.mkdir(parents=True, exist_ok=True)
     for sub in ("static", "photos", "fonts"):
         if (out / sub).exists():
@@ -117,11 +154,19 @@ def build(out: Path = DEFAULT_OUT) -> Path:
     shutil.copytree(HERE / "static", out / "static")
     if (CONTENT / "photos").exists():
         shutil.copytree(CONTENT / "photos", out / "photos")
-    shutil.copytree(CONTENT / "fonts", out / "fonts")
+    # 글꼴: 세 페이지에 나오는 글자만 남기고, 내용이 바뀌면 파일 이름도 바뀌게 해서 예전 글꼴이 남지 않게 한다
+    font = subset_font(CONTENT / "fonts" / "PretendardVariable.woff2", [html, privacy, notfound])
+    font_name = f"fonts/pretendard-{hashlib.sha256(font).hexdigest()[:10]}.woff2"
+    (out / "fonts").mkdir(parents=True)
+    (out / font_name).write_bytes(font)
+    html = html.replace(FONT_FILE, font_name)
+    privacy = privacy.replace(FONT_FILE, font_name)
+    notfound = notfound.replace("/" + FONT_FILE, "/" + font_name)
     if (CONTENT / "brochure.pdf").exists():
         shutil.copy(CONTENT / "brochure.pdf", out / "brochure.pdf")
     (out / "index.html").write_text(html, "utf-8")
-    (out / "privacy.html").write_text(render_privacy(), "utf-8")
+    (out / "privacy.html").write_text(privacy, "utf-8")
+    (out / "404.html").write_text(notfound, "utf-8")
     (out / ".nojekyll").write_text("", "utf-8")  # GitHub Pages 가 파일을 그대로 올리게 한다
     if DOMAIN:
         (out / "CNAME").write_text(DOMAIN + "\n", "utf-8")
