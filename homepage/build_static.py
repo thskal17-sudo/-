@@ -20,6 +20,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from datetime import date
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -41,6 +42,7 @@ DOMAIN = "koexpert.co.kr"
 
 FONT_CDN = '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">'
 FONT_FILE = "fonts/PretendardVariable.woff2"  # 템플릿 안의 자리표시. build() 가 줄인 글꼴 파일 이름으로 바꾼다.
+FONT_SRC = CONTENT / FONT_FILE  # 원본 글꼴
 FONT_LOCAL = ('<link rel="preload" href="fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>\n'
               '<style>@font-face{font-family:"Pretendard Variable";src:url("fonts/PretendardVariable.woff2") '
               'format("woff2-variations");font-weight:45 920;font-display:swap}</style>')
@@ -124,7 +126,9 @@ def render_404() -> str:
 BROCHURE_PDF = CONTENT / "brochure.pdf"
 BROCHURE_HASH = CONTENT / "brochure.hash"  # 소개서를 만든 내용의 지문. 같으면 다시 만들지 않는다.
 HTML_TO_PDF = HERE / "tools" / "html_to_pdf.cjs"
-BROCHURE_DATE = "2026.12"  # 표지의 Date 칸. 소개서 내용을 크게 바꾸면 함께 바꾼다.
+BROCHURE_DATE = "2026.12"
+# PDF 에는 굵기별 일반 글꼴을 넣는다. 가변 글꼴을 그대로 넣으면 크로미움이 글자마다 도형으로 바꿔 파일이 커진다.
+BROCHURE_WEIGHTS = (400, 500, 600, 700, 800)  # 표지의 Date 칸. 소개서 내용을 크게 바꾸면 함께 바꾼다.
 ASSET_REF = re.compile(r'(?:src|href)="((?:photos|static|fonts)/[^"]+)"|url\("((?:photos|static|fonts)/[^"]+)"\)')
 
 
@@ -152,7 +156,7 @@ def render_brochure() -> str:
     img = {k: f"static/{k.replace('_', '-')}.png" for k in ("logo_h", "logo_h_white", "logo_v_white", "symbol_white")}
     return env.get_template("brochure.html").render(
         site=site, links={k: _link(v) for k, v in site["links"].items() if v}, stories=stories, img=img,
-        font=FONT_FILE, year=BROCHURE_DATE)
+        fonts=[{"src": f"fonts/brochure-{w}.ttf", "weight": w} for w in BROCHURE_WEIGHTS], year=BROCHURE_DATE)
 
 
 def brochure_stamp(html: str) -> str:
@@ -163,7 +167,30 @@ def brochure_stamp(html: str) -> str:
         src = (HERE / rel) if rel.startswith("static/") else (CONTENT / rel)
         digest.update(rel.encode() + (src.read_bytes() if src.exists() else b""))
     digest.update(HTML_TO_PDF.read_bytes())
+    digest.update(FONT_SRC.read_bytes())
     return digest.hexdigest()
+
+
+def brochure_fonts(html: str, folder: Path) -> None:
+    """소개서에 나오는 글자만 남긴 뒤, 굵기별 일반 글꼴(brochure-400.ttf …)로 만든다."""
+    from fontTools import subset
+    from fontTools.ttLib import TTFont
+    from fontTools.varLib import instancer
+
+    opts = subset.Options()
+    opts.layout_features = ["*"]
+    opts.flavor = None
+    font = subset.load_font(str(FONT_SRC), opts)
+    sub = subset.Subsetter(opts)
+    sub.populate(text="".join(sorted(set(html) | {chr(c) for c in range(0x20, 0x7F)})))
+    sub.subset(font)
+    base = io.BytesIO()
+    font.flavor = None
+    font.save(base)
+    folder.mkdir(parents=True, exist_ok=True)
+    for w in BROCHURE_WEIGHTS:
+        inst = instancer.instantiateVariableFont(TTFont(io.BytesIO(base.getvalue())), {"wght": w})
+        inst.save(str(folder / f"brochure-{w}.ttf"))
 
 
 def make_brochure() -> bool:
@@ -171,6 +198,11 @@ def make_brochure() -> bool:
     html = render_brochure()
     stamp = brochure_stamp(html)
     if BROCHURE_PDF.exists() and BROCHURE_HASH.exists() and BROCHURE_HASH.read_text().strip() == stamp:
+        return False
+    try:
+        import fontTools  # noqa: F401
+    except ImportError:
+        print("fonttools 가 없어 회사소개서를 새로 만들지 못했습니다. 예전 PDF 를 그대로 씁니다.")
         return False
     node = shutil.which("node")
     if not node:
@@ -180,8 +212,8 @@ def make_brochure() -> bool:
         tmp = Path(tmp)
         # 사진·로고·글꼴을 찾을 수 있게 기준 주소를 site_content 로 잡는다 (static 은 따로 연결).
         (tmp / "static").symlink_to(HERE / "static", target_is_directory=True)
-        for sub in ("photos", "fonts"):
-            (tmp / sub).symlink_to(CONTENT / sub, target_is_directory=True)
+        (tmp / "photos").symlink_to(CONTENT / "photos", target_is_directory=True)
+        brochure_fonts(html, tmp / "fonts")
         (tmp / "brochure.html").write_text(html, "utf-8")
         pdf = tmp / "brochure.pdf"
         try:
@@ -222,6 +254,14 @@ def subset_font(src: Path, texts: list[str]) -> bytes:
     return buf.getvalue()
 
 
+def _sitemap_dates(path: Path) -> dict:
+    """예전 sitemap.xml 에 적힌 페이지별 마지막 수정일."""
+    if not path.exists():
+        return {}
+    found = re.findall(r"<loc>https?://[^/]+/([^<]*)</loc><lastmod>([0-9-]+)</lastmod>", path.read_text("utf-8"))
+    return dict(found)
+
+
 def build(out: Path = DEFAULT_OUT) -> Path:
     if make_brochure():
         print("회사소개서를 새로 만들었습니다: site_content/brochure.pdf")
@@ -236,29 +276,37 @@ def build(out: Path = DEFAULT_OUT) -> Path:
     if (CONTENT / "photos").exists():
         shutil.copytree(CONTENT / "photos", out / "photos")
     # 글꼴: 세 페이지에 나오는 글자만 남기고, 내용이 바뀌면 파일 이름도 바뀌게 해서 예전 글꼴이 남지 않게 한다
-    font = subset_font(CONTENT / "fonts" / "PretendardVariable.woff2", [html, privacy, notfound])
+    font = subset_font(FONT_SRC, [html, privacy, notfound])
     font_name = f"fonts/pretendard-{hashlib.sha256(font).hexdigest()[:10]}.woff2"
     (out / "fonts").mkdir(parents=True)
     (out / font_name).write_bytes(font)
     html = html.replace(FONT_FILE, font_name)
     privacy = privacy.replace(FONT_FILE, font_name)
     notfound = notfound.replace("/" + FONT_FILE, "/" + font_name)
-    if (CONTENT / "brochure.pdf").exists():
-        shutil.copy(CONTENT / "brochure.pdf", out / "brochure.pdf")
-    (out / "index.html").write_text(html, "utf-8")
-    (out / "privacy.html").write_text(privacy, "utf-8")
+    # 검색 엔진에 알릴 '마지막 수정일': 내용이 바뀐 페이지만 오늘 날짜로, 그대로면 예전 날짜를 둔다
+    previous = _sitemap_dates(out / "sitemap.xml")
+    pages = {"": html.encode("utf-8"), "privacy.html": privacy.encode("utf-8")}
+    if BROCHURE_PDF.exists():
+        pages["brochure.pdf"] = BROCHURE_PDF.read_bytes()
+    lastmod = {}
+    for rel, data in pages.items():
+        target = out / (rel or "index.html")
+        same = target.exists() and target.read_bytes() == data
+        lastmod[rel] = previous.get(rel) if same and previous.get(rel) else date.today().isoformat()
+        target.write_bytes(data)
     (out / "404.html").write_text(notfound, "utf-8")
     (out / ".nojekyll").write_text("", "utf-8")  # GitHub Pages 가 파일을 그대로 올리게 한다
     if DOMAIN:
         (out / "CNAME").write_text(DOMAIN + "\n", "utf-8")
         # 검색 엔진용: 어디를 읽어도 되는지(robots)와 페이지 목록(sitemap)
         (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: https://{DOMAIN}/sitemap.xml\n", "utf-8")
+        rows = [("", "monthly", "1.0"), ("brochure.pdf", "yearly", "0.5"), ("privacy.html", "yearly", "0.3")]
         (out / "sitemap.xml").write_text(
             '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-            f"  <url><loc>https://{DOMAIN}/</loc><changefreq>monthly</changefreq><priority>1.0</priority></url>\n"
-            f"  <url><loc>https://{DOMAIN}/brochure.pdf</loc><changefreq>yearly</changefreq><priority>0.5</priority></url>\n"
-            f"  <url><loc>https://{DOMAIN}/privacy.html</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>\n"
-            "</urlset>\n", "utf-8")
+            + "".join(f"  <url><loc>https://{DOMAIN}/{rel}</loc><lastmod>{lastmod[rel]}</lastmod>"
+                      f"<changefreq>{freq}</changefreq><priority>{prio}</priority></url>\n"
+                      for rel, freq, prio in rows if rel in lastmod)
+            + "</urlset>\n", "utf-8")
     return out
 
 

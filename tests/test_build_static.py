@@ -140,3 +140,27 @@ def test_keyboard_focus_is_visible(tmp_path):
     for name in ("index.html", "privacy.html", "404.html"):
         html = (out / name).read_text("utf-8")
         assert re.search(r":focus-visible \{ outline: 3px solid", html), name
+
+
+def test_blog_link_is_easy_to_find(tmp_path):
+    out = build_static.build(tmp_path / "site")
+    html = (out / "index.html").read_text("utf-8")
+    blog = build_static.site_config()["links"]["blog"]
+    assert html.count(f'href="{blog}"') >= 3  # 교육 후기 아래 버튼, 바로 연락하기, 맨 아래
+    assert "네이버 블로그에서 수업 후기 더 보기" in html
+    assert "min-height: 44px" in html  # 휴대폰에서 누르기 쉬운 크기
+
+
+def test_sitemap_has_lastmod_and_keeps_it_when_nothing_changed(tmp_path):
+    out = build_static.build(tmp_path / "site")
+    first = (out / "sitemap.xml").read_text("utf-8")
+    assert first.count("<lastmod>") == 3
+    (out / "sitemap.xml").write_text(re.sub(r"<lastmod>[0-9-]+</lastmod>", "<lastmod>2026-01-01</lastmod>", first), "utf-8")
+    again = build_static.build(out)
+    assert (again / "sitemap.xml").read_text("utf-8").count("<lastmod>2026-01-01</lastmod>") == 3
+
+
+def test_brochure_pdf_uses_real_fonts_and_is_light():
+    pdf = build_static.BROCHURE_PDF.read_bytes()
+    assert len(pdf) < 1_600_000
+    assert b"/Type3" not in pdf  # 가변 글꼴이 글자마다 도형으로 바뀌면 파일이 커진다

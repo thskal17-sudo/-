@@ -22,8 +22,8 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "EducationalOrganization", "address": {"@type": "PostalAddress", "addressCountry": "KR", "addressRegion": "\ubd80\uc0b0\uad11\uc5ed\uc2dc", "streetAddress": "\ubd80\uc0b0\uad11\uc5ed\uc2dc \ubd81\uad6c \ub099\ub3d9\ub300\ub85c1694\ubc88\uae38 4, 3\uce35"}, "alternateName": "Korean Expert Education Institute", "areaServed": ["\ubd80\uc0b0\uad11\uc5ed\uc2dc", "\uc6b8\uc0b0\uad11\uc5ed\uc2dc", "\uacbd\uc0c1\ub0a8\ub3c4"], "description": "\ubd80\uc0b0\u00b7\uc6b8\uc0b0\u00b7\uacbd\ub0a8 \ud559\uad50\uc640 \uae30\uad00\uc744 \ucc3e\uc544\uac00 AI \uad50\uc721, \ucde8\uc5c5\u00b7\uc9c4\ub85c, \uc9c1\uc5c5\uccb4\ud5d8, \ucc3d\uc5c5, NCS \uad50\uc721\uc744 \uc6b4\uc601\ud569\ub2c8\ub2e4.", "email": "koexpert@naver.com", "founder": {"@type": "Person", "name": "\ubc15\uc11c\ud604"}, "image": "https://koexpert.co.kr/static/og-image.jpg", "logo": "https://koexpert.co.kr/static/logo-v.png", "name": "\ud55c\uad6d\uc5d1\uc2a4\ud37c\ud2b8\uad50\uc721\uc6d0", "sameAs": ["https://blog.naver.com/sangsangcareer", "https://www.youtube.com/@%ED%95%9C%EA%B5%AD%EC%97%91%EC%8A%A4%ED%8D%BC%ED%8A%B8%EA%B5%90%EC%9C%A1%EC%9B%90"], "url": "https://koexpert.co.kr/"}</script>
 <link rel="icon" type="image/png" href="static/favicon.png">
 <link rel="apple-touch-icon" href="static/favicon.png">
-<link rel="preload" href="fonts/pretendard-791db460f7.woff2" as="font" type="font/woff2" crossorigin>
-<style>@font-face{font-family:"Pretendard Variable";src:url("fonts/pretendard-791db460f7.woff2") format("woff2-variations");font-weight:45 920;font-display:swap}</style>
+<link rel="preload" href="fonts/pretendard-59dfd609b6.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Pretendard Variable";src:url("fonts/pretendard-59dfd609b6.woff2") format("woff2-variations");font-weight:45 920;font-display:swap}</style>
 <style>
   /* 브랜드 색: 로고 네이비·청록. 강조 파랑과 회색 단계는 참고 리포트(토스증권) 톤을 따른다. */
   :root {
@@ -244,6 +244,7 @@
   .story-works h4 { margin: 0 0 8px; font-size: 14px; font-weight: 700; color: var(--ink-2); }
   .badge { position: absolute; left: 8px; top: 8px; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; background: rgba(255, 255, 255, .92); color: var(--navy); }
   .privacy-note { margin: 22px 0 0; font-size: 14px; color: var(--ink-3); }
+  .blog-more { margin-top: 18px; }
   .lightbox { border: 0; padding: 0; background: transparent; max-width: 96vw; overflow: visible; }
   .lightbox::backdrop { background: rgba(25, 31, 40, .94); }
   .lightbox img { max-width: 96vw; max-height: 80vh; border-radius: 8px; margin: 0 auto; display: block; }
@@ -273,6 +274,8 @@
   .info-list small { font-size: 14px; color: var(--ink-3); font-weight: 600; }
   .info-list a { font-size: 18px; font-weight: 700; color: var(--ink); }
   .info-list a.addr { font-size: 15px; font-weight: 500; color: var(--ink-2); }
+  /* 휴대폰에서 손가락으로 누르기 쉽게: 보이는 모양은 그대로 두고 누르는 범위만 위아래로 넓힌다 */
+  .info-list a { display: inline-block; padding: 10px 0; margin: -10px 0; min-height: 44px; }
   .info-list a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .s2b-note { margin-top: 24px; padding: 16px 18px; border-radius: 10px; background: var(--blue-soft); font-size: 14px; color: var(--ink-2); }
   .s2b-note b { color: var(--navy); }
@@ -301,7 +304,7 @@
   .consent label { display: flex; gap: 10px; align-items: center; font-weight: 700; color: var(--ink); cursor: pointer; }
   .consent input { width: 18px; height: 18px; accent-color: var(--navy); }
   .consent details { margin-top: 8px; }
-  .consent summary { cursor: pointer; color: var(--ink-3); font-size: 13px; }
+  .consent summary { cursor: pointer; color: var(--ink-3); font-size: 13px; padding: 12px 0; margin: -6px 0 -10px; min-height: 44px; }
   .consent ul { margin: 8px 0 0; padding-left: 18px; font-size: 13px; }
   .consent a { color: var(--navy); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
   .form .btn { width: 100%; }
@@ -807,6 +810,7 @@
         
       </div>
       <p class="privacy-note">학생 얼굴, 이름, 학교 이름은 가린 뒤 올립니다. 사진을 누르면 크게 볼 수 있습니다.</p>
+      <a class="btn btn-line blog-more" href="https://blog.naver.com/sangsangcareer" target="_blank" rel="noopener">네이버 블로그에서 수업 후기 더 보기 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
     </div>
   </section>
   <dialog class="lightbox" id="lightbox" aria-label="사진 크게 보기">
@@ -852,6 +856,7 @@
           <ul class="info-list">
             <li><small>이메일</small><a href="mailto:koexpert@naver.com">koexpert@naver.com</a></li>
             <li><small>주소</small><a class="addr" href="https://map.naver.com/p/search/%EB%B6%80%EC%82%B0%EA%B4%91%EC%97%AD%EC%8B%9C%20%EB%B6%81%EA%B5%AC%20%EB%82%99%EB%8F%99%EB%8C%80%EB%A1%9C1694%EB%B2%88%EA%B8%B8%204%2C%203%EC%B8%B5" target="_blank" rel="noopener">부산광역시 북구 낙동대로1694번길 4, 3층</a></li>
+            <li><small>블로그</small><a class="addr" href="https://blog.naver.com/sangsangcareer" target="_blank" rel="noopener">blog.naver.com/sangsangcareer</a></li>
           </ul>
           <div class="s2b-note"><b>학교 담당 선생님께</b><br>S2B 학교장터 등록 업체라 2천만원 이하 교육은 S2B로 바로 견적 요청·계약하실 수 있습니다.<br>수업이 끝나면 <b>사진·만족도 결과보고서</b>와 <b>학교생활기록부 기재 예시</b>를 보내 드립니다.</div>
         </aside>
