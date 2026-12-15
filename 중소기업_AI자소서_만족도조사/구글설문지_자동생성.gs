@@ -8,8 +8,8 @@
  *  4) 처음 실행할 때 구글 계정 권한 허용 창이 뜹니다 → 허용
  *  5) 아래 [실행 로그]에 학생용 설문 링크 · 수정 링크 · 응답 시트 링크가 나옵니다
  */
-const SCHOOL = '';    // 예: '○○고등학교'
-const EDU_DATE = '';  // 예: '2026. 12. 17.(목)'
+const SCHOOL = '동의고등학교';
+const EDU_DATE = '2026. 12. 16.(수)';
 
 function createSurvey() {
   const title = (SCHOOL ? SCHOOL + ' ' : '') + '중소기업 이해 · AI 자기소개서 교육 만족도 조사';
