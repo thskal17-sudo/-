@@ -27,7 +27,7 @@ function createSurvey() {
   form.setConfirmationMessage('설문에 참여해 주셔서 감사합니다!');
 
   // 기본 정보 (2학년 대상이라 학년 문항은 없음)
-  form.addTextItem().setTitle('학과').setHelpText('예: ○○과').setRequired(true);
+  form.addMultipleChoiceItem().setTitle('학과').setChoiceValues(['전기과', '토목과', '기계과']).setRequired(true);
   form.addTextItem().setTitle('반 (숫자만)')
     .setValidation(FormApp.createTextValidation().requireWholeNumber().setHelpText('숫자만 적어 주세요').build())
     .setRequired(true);
