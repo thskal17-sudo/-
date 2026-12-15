@@ -10,12 +10,13 @@
  */
 const SCHOOL = '동의고등학교';
 const EDU_DATE = '2026. 12. 16.(수)';
+const GRADE = '2학년';
 
 function createSurvey() {
   const title = (SCHOOL ? SCHOOL + ' ' : '') + '중소기업 이해 · AI 자기소개서 교육 만족도 조사';
   const form = FormApp.create(title);
   form.setDescription(
-    (EDU_DATE ? EDU_DATE + ' 교육\n' : '') +
+    (EDU_DATE ? EDU_DATE + ' ' : '') + GRADE + ' 대상 교육\n' +
     '오늘 교육에 대한 여러분의 솔직한 생각을 들려주세요.\n' +
     '응답은 다음 교육을 더 좋게 만드는 데만 쓰이며, 이름은 쓰지 않습니다.\n' +
     '— 한국엑스퍼트교육원'
@@ -25,8 +26,8 @@ function createSurvey() {
   form.setProgressBar(true);
   form.setConfirmationMessage('설문에 참여해 주셔서 감사합니다!');
 
-  // 기본 정보
-  form.addMultipleChoiceItem().setTitle('학년').setChoiceValues(['1학년', '2학년', '3학년']).setRequired(true);
+  // 기본 정보 (2학년 대상이라 학년 문항은 없음)
+  form.addTextItem().setTitle('학과').setHelpText('예: ○○과').setRequired(true);
   form.addTextItem().setTitle('반 (숫자만)')
     .setValidation(FormApp.createTextValidation().requireWholeNumber().setHelpText('숫자만 적어 주세요').build())
     .setRequired(true);
