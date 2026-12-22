@@ -162,8 +162,8 @@
   <h3>{{ st.title }}</h3>
   {% if st.meta %}<ul class="chips">{% for m in st.meta %}<li>{{ m }}</li>{% endfor %}</ul>{% endif %}
   {% if st.summary %}<p class="summary">{{ st.summary }}</p>{% endif %}
-  {% if st.flow %}<ol class="flow">{% for f in st.flow %}{% set parts = f.split(' ', 1) %}{% set rest = parts[1].split(': ', 1) if parts|length == 2 else [] %}
-    <li>{% if rest|length == 2 %}<b>{{ parts[0] }} {{ rest[0] }}</b><span>{{ rest[1] }}</span>{% else %}<span>{{ f }}</span>{% endif %}</li>{% endfor %}</ol>{% endif %}
+  {% if st.flow %}<ol class="flow">{% for f in st.flow %}{% set parts = f.split(': ', 1) %}
+    <li>{% if parts|length == 2 %}<b>{{ parts[0] }}</b><span>{{ parts[1] }}</span>{% else %}<span>{{ f }}</span>{% endif %}</li>{% endfor %}</ol>{% endif %}
 {%- endmacro %}
 
 <!-- 1. 표지 -->
@@ -298,14 +298,19 @@
 
 <!-- 7~. 교육 후기: 첫 수업은 사진 한 쪽 + 학생 작품 한 쪽, 나머지 수업은 사진이 적으면 작품 쪽에 함께, 아니면 한 쪽씩 -->
 {%- set n = namespace(page=7) %}
-{%- macro photo_grid(ps) %}
+{#- 수업 흐름이 있는 수업은 글이 길어서 사진을 3열(최대 6장)로, 없으면 2열로 크게 보여 준다 #}
+{%- macro photo_grid(ps, compact=false) %}
     {%- if ps|length <= 2 %}<div class="grid c2">{% for p in ps %}{{ fig(p) }}{% endfor %}</div>
+    {%- elif compact %}<div class="grid c3">{% for p in ps[:6] %}{{ fig(p) }}{% endfor %}</div>
     {%- else %}<div class="grid c2 wide">{% for p in ps[:6] %}{{ fig(p) }}{% endfor %}</div>{% endif %}
 {%- endmacro %}
 {%- if stories %}
 {%- set first = stories[0] %}
-{%- set side = stories[1] if first.works and stories|length > 1 and stories[1].photos|length <= 2 else none %}
-{%- set rest = stories[2:] if side else stories[1:] %}
+{#- 사진이 2장 이하인 첫 수업은 학생 작품 쪽 아래에 함께 싣는다 #}
+{%- set pick = namespace(side=none) %}
+{%- if first.works %}{% for st in stories[1:] if st.photos|length <= 2 and not pick.side %}{% set pick.side = st %}{% endfor %}{% endif %}
+{%- set side = pick.side %}
+{%- set rest = stories[1:] | reject("sameas", side) | list %}
 <section class="page">
   {{ head('Part 5.') }}
   <div class="part">Part 5.</div>
@@ -339,7 +344,7 @@
   {{ head('Part 5.') }}
   <div class="story">
     {{ story_text(st) }}
-    {{ photo_grid(st.photos) }}
+    {{ photo_grid(st.photos, compact=st.flow|length > 0) }}
   </div>
   {%- if loop.last %}
   <p class="privacy">학생 얼굴, 이름, 학교 이름은 가렸습니다.</p>
