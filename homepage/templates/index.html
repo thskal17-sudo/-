@@ -156,6 +156,7 @@
     border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(25, 31, 40, .08);
     transition: border-color .15s ease, transform .15s ease;
   }
+  .shortcut-wide { grid-column: 1 / -1; }
   .shortcut:not(.is-pending):hover { transform: translateY(-2px); border-color: var(--navy); }
   .shortcut.is-pending { opacity: 1; }
   .shortcut-icon { flex: none; width: 56px; height: 56px; border-radius: 12px; display: grid; place-items: center; background: var(--bg-2); color: var(--navy); }
@@ -420,6 +421,7 @@
       {% if photos %}<a href="#gallery">교육 후기</a>{% endif %}
       <a href="#process">진행 절차</a>
       <a href="#contact">교육 문의</a>
+      <a href="recruit.html">강사 모집</a>
       <div class="nav-ext">
         {% call ext(site.links.gangsaitda, '') %}강사잇다{% endcall %}
         {% call ext(site.links.gyoannote, '') %}교안노트{% endcall %}
@@ -470,6 +472,17 @@
   <!-- 바로가기 -->
   <section class="shortcuts" aria-label="바로가기">
     <div class="wrap shortcut-grid">
+      <a href="recruit.html" class="shortcut shortcut-wide" id="recruit-card">
+        <div class="shortcut-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M18.5 8v6M15.5 11h6"/></svg>
+        </div>
+        <div class="shortcut-body">
+          <div class="shortcut-label">3월 31일까지 이메일 접수</div>
+          <div class="shortcut-title">2027 강사·영업 파트너 모집</div>
+          <p class="shortcut-desc">부산·경남 진로·창업·방과후 강사, AI·코딩·드론 강사, 교육 영업 파트너를 찾습니다</p>
+        </div>
+        <div class="shortcut-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      </a>
       {% call ext(site.links.gangsaitda, 'shortcut') %}
         <div class="shortcut-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="16" r="3"/><path d="M10.5 10.5l3 3"/><path d="M3 21c0-2.5 2-4.5 5-4.5M21 3c0 2.5-2 4.5-5 4.5"/></svg>
@@ -960,6 +973,12 @@
       btn.disabled = false; btn.textContent = '문의 보내기';
     }
   });
+</script>
+<script>
+  // 강사 모집 마감(2027-03-31)이 지나면 첫 화면 안내와 메뉴를 감춘다
+  if (Date.now() > Date.parse('2027-03-31T23:59:59+09:00')) {
+    document.querySelectorAll('a[href="recruit.html"]').forEach(function (a) { a.style.display = 'none'; });
+  }
 </script>
 </body>
 </html>
