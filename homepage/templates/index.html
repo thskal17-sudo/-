@@ -39,6 +39,15 @@
   "sameAs": same_as
 } %}
 <script type="application/ld+json">{{ org | tojson }}</script>
+{#- 구글 검색 결과 위에 보이는 사이트 이름 정보. #}
+{%- set website = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "한국엑스퍼트교육원",
+  "alternateName": ["한국 엑스퍼트 교육원", "koexpert"],
+  "url": "https://koexpert.co.kr/"
+} %}
+<script type="application/ld+json">{{ website | tojson }}</script>
 <link rel="icon" type="image/png" href="/static/favicon.png">
 <link rel="apple-touch-icon" href="/static/favicon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">

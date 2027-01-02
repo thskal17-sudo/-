@@ -97,9 +97,13 @@ def test_search_title_structured_data_and_404(tmp_path):
     out = build_static.build(tmp_path / "site")
     html = (out / "index.html").read_text("utf-8")
     assert "<title>한국엑스퍼트교육원 | 부산 진로·취업·AI 교육 학교 출강</title>" in html
-    org = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.S).group(1))
+    data = [json.loads(s) for s in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)]
+    org, website = data
     assert org["@type"] == "EducationalOrganization" and org["email"] == "koexpert@naver.com"
     assert "telephone" not in org
+    # 구글 검색 결과 위에 보이는 사이트 이름
+    assert website["@type"] == "WebSite" and website["name"] == "한국엑스퍼트교육원"
+    assert website["url"] == "https://koexpert.co.kr/"
     page = (out / "404.html").read_text("utf-8")
     font = re.search(r'url\("(/fonts/pretendard-[0-9a-f]{10}\.woff2)"\)', page).group(1)
     assert (out / font.lstrip("/")).exists()
