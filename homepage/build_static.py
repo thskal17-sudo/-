@@ -118,6 +118,16 @@ def render_privacy() -> str:
     return html
 
 
+def render_recruit() -> str:
+    """강사·영업 파트너 모집 페이지."""
+    env = Environment(loader=FileSystemLoader(str(HERE / "templates")), autoescape=select_autoescape(["html"]))
+    html = env.get_template("recruit.html").render(site=site_config())
+    html = html.replace('"/static/', '"static/')
+    if DOMAIN:
+        html = html.replace("</title>\n", f'</title>\n<link rel="canonical" href="https://{DOMAIN}/recruit.html">\n', 1)
+    return html
+
+
 def render_404() -> str:
     env = Environment(loader=FileSystemLoader(str(HERE / "templates")), autoescape=select_autoescape(["html"]))
     return env.get_template("404.html").render()
@@ -267,6 +277,7 @@ def build(out: Path = DEFAULT_OUT) -> Path:
         print("회사소개서를 새로 만들었습니다: site_content/brochure.pdf")
     html = render_index()
     privacy = render_privacy()
+    recruit = render_recruit()
     notfound = render_404()
     out.mkdir(parents=True, exist_ok=True)
     for sub in ("static", "photos", "fonts"):
@@ -275,17 +286,18 @@ def build(out: Path = DEFAULT_OUT) -> Path:
     shutil.copytree(HERE / "static", out / "static")
     if (CONTENT / "photos").exists():
         shutil.copytree(CONTENT / "photos", out / "photos")
-    # 글꼴: 세 페이지에 나오는 글자만 남기고, 내용이 바뀌면 파일 이름도 바뀌게 해서 예전 글꼴이 남지 않게 한다
-    font = subset_font(FONT_SRC, [html, privacy, notfound])
+    # 글꼴: 네 페이지에 나오는 글자만 남기고, 내용이 바뀌면 파일 이름도 바뀌게 해서 예전 글꼴이 남지 않게 한다
+    font = subset_font(FONT_SRC, [html, privacy, recruit, notfound])
     font_name = f"fonts/pretendard-{hashlib.sha256(font).hexdigest()[:10]}.woff2"
     (out / "fonts").mkdir(parents=True)
     (out / font_name).write_bytes(font)
     html = html.replace(FONT_FILE, font_name)
     privacy = privacy.replace(FONT_FILE, font_name)
+    recruit = recruit.replace(FONT_FILE, font_name)
     notfound = notfound.replace("/" + FONT_FILE, "/" + font_name)
     # 검색 엔진에 알릴 '마지막 수정일': 내용이 바뀐 페이지만 오늘 날짜로, 그대로면 예전 날짜를 둔다
     previous = _sitemap_dates(out / "sitemap.xml")
-    pages = {"": html.encode("utf-8"), "privacy.html": privacy.encode("utf-8")}
+    pages = {"": html.encode("utf-8"), "recruit.html": recruit.encode("utf-8"), "privacy.html": privacy.encode("utf-8")}
     if BROCHURE_PDF.exists():
         pages["brochure.pdf"] = BROCHURE_PDF.read_bytes()
     lastmod = {}
@@ -300,7 +312,7 @@ def build(out: Path = DEFAULT_OUT) -> Path:
         (out / "CNAME").write_text(DOMAIN + "\n", "utf-8")
         # 검색 엔진용: 어디를 읽어도 되는지(robots)와 페이지 목록(sitemap)
         (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: https://{DOMAIN}/sitemap.xml\n", "utf-8")
-        rows = [("", "monthly", "1.0"), ("brochure.pdf", "yearly", "0.5"), ("privacy.html", "yearly", "0.3")]
+        rows = [("", "monthly", "1.0"), ("recruit.html", "weekly", "0.8"), ("brochure.pdf", "yearly", "0.5"), ("privacy.html", "yearly", "0.3")]
         (out / "sitemap.xml").write_text(
             '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
             + "".join(f"  <url><loc>https://{DOMAIN}/{rel}</loc><lastmod>{lastmod[rel]}</lastmod>"

@@ -158,10 +158,10 @@ def test_blog_link_is_easy_to_find(tmp_path):
 def test_sitemap_has_lastmod_and_keeps_it_when_nothing_changed(tmp_path):
     out = build_static.build(tmp_path / "site")
     first = (out / "sitemap.xml").read_text("utf-8")
-    assert first.count("<lastmod>") == 3
+    assert first.count("<lastmod>") == 4
     (out / "sitemap.xml").write_text(re.sub(r"<lastmod>[0-9-]+</lastmod>", "<lastmod>2026-01-01</lastmod>", first), "utf-8")
     again = build_static.build(out)
-    assert (again / "sitemap.xml").read_text("utf-8").count("<lastmod>2026-01-01</lastmod>") == 3
+    assert (again / "sitemap.xml").read_text("utf-8").count("<lastmod>2026-01-01</lastmod>") == 4
 
 
 def test_brochure_pdf_uses_real_fonts_and_is_light():
